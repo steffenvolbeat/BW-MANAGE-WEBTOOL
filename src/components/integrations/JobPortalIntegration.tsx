@@ -332,7 +332,7 @@ export default function JobPortalIntegration({
   const selectedPortalObj = portals.find((p) => p.id === selectedPortal);
 
   return (
-    <div className={`space-y-6 ${className}`}>
+    <div className={`space-y-6 pb-24 ${className}`}>
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>

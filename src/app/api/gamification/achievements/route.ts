@@ -132,8 +132,8 @@ async function checkAchievementEligibility(userId: string, type: string): Promis
       return count >= 1;
     }
     case "PROFILE_COMPLETE": {
-      const u = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true } });
-      return !!(u?.name && u?.email);
+      const u = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, avatarUrl: true } });
+      return !!(u?.name && u?.avatarUrl);
     }
     default:
       return false;

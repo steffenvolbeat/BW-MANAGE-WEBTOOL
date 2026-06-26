@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomInt } from "crypto";
 import { requireActiveUser, handleGuardError, blockReadOnlyRoles } from "@/lib/security/guard";
 import { scopedPrisma } from "@/lib/security/scope";
+import { enforceRateLimit } from "@/lib/security/rateLimit";
 import { MeetingPlatform, MeetingStatus } from "@prisma/client";
 
 // Meeting Platforms Configuration
@@ -100,6 +101,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rl = enforceRateLimit(request, "meetings:create", { max: 30, windowMs: 60 * 60_000 });
+  if (rl) return rl;
+
   let user;
   try {
     user = await blockReadOnlyRoles();
@@ -129,6 +133,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const parsedScheduledAt = new Date(scheduledAt);
+    if (isNaN(parsedScheduledAt.getTime())) {
+      return NextResponse.json({ error: "Ungültiges Datumsformat für scheduledAt" }, { status: 400 });
+    }
+
     // Optionale externe Meeting-URL generieren (Zoom/Teams etc.)
     let finalMeetingUrl = meetingUrl ?? null;
     const platformKey = (platform as string).toUpperCase() as keyof typeof MEETING_PLATFORMS;
@@ -148,7 +157,7 @@ export async function POST(request: NextRequest) {
         title,
         platform: (platformKey as MeetingPlatform) ?? MeetingPlatform.LOCAL,
         meetingUrl: finalMeetingUrl,
-        scheduledAt: new Date(scheduledAt),
+        scheduledAt: parsedScheduledAt,
         duration: duration ? Number(duration) : null,
         description: description ?? null,
         notes: notes ?? null,
@@ -185,11 +194,19 @@ export async function PATCH(request: NextRequest) {
     const existingMeeting = await db.meeting.findFirst({ where: { id } });
     if (!existingMeeting) return NextResponse.json({ error: "Meeting nicht gefunden" }, { status: 404 });
 
+    let parsedPatchScheduledAt: Date | undefined;
+    if (scheduledAt !== undefined) {
+      parsedPatchScheduledAt = new Date(scheduledAt);
+      if (isNaN(parsedPatchScheduledAt.getTime())) {
+        return NextResponse.json({ error: "Ungültiges Datumsformat für scheduledAt" }, { status: 400 });
+      }
+    }
+
     const meeting = await db.meeting.update({
       where: { id },
       data: {
         ...(title && { title }),
-        ...(scheduledAt && { scheduledAt: new Date(scheduledAt) }),
+        ...(parsedPatchScheduledAt !== undefined && { scheduledAt: parsedPatchScheduledAt }),
         ...(duration !== undefined && { duration: Number(duration) }),
         ...(description !== undefined && { description }),
         ...(notes !== undefined && { notes }),

@@ -244,12 +244,16 @@ export async function PUT(request: Request) {
       updateData.status = ApplicationStatus.INTERVIEW_SCHEDULED;
     }
 
-    // Convert date strings to Date objects if provided
+    // Convert date strings to Date objects if provided — with isNaN guard
     if (updateData.applicationDeadline) {
-      updateData.applicationDeadline = new Date(updateData.applicationDeadline);
+      const p = new Date(updateData.applicationDeadline);
+      if (isNaN(p.getTime())) return NextResponse.json({ error: "Ungültiges Datumsformat für applicationDeadline" }, { status: 400 });
+      updateData.applicationDeadline = p;
     }
     if (updateData.appliedAt) {
-      updateData.appliedAt = new Date(updateData.appliedAt);
+      const p = new Date(updateData.appliedAt);
+      if (isNaN(p.getTime())) return NextResponse.json({ error: "Ungültiges Datumsformat für appliedAt" }, { status: 400 });
+      updateData.appliedAt = p;
     }
 
     // Validate enum fields to avoid 500 from invalid values

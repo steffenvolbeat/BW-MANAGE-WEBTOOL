@@ -111,12 +111,20 @@ export async function PATCH(request: NextRequest) {
     const existingReminder = await db.reminder.findFirst({ where: { id } });
     if (!existingReminder) return NextResponse.json({ error: "Erinnerung nicht gefunden" }, { status: 404 });
 
+    let parsedDueAt: Date | undefined;
+    if (dueAt !== undefined) {
+      parsedDueAt = new Date(dueAt);
+      if (isNaN(parsedDueAt.getTime())) {
+        return NextResponse.json({ error: "Ungültiges Datumsformat für dueAt" }, { status: 400 });
+      }
+    }
+
     const reminder = await db.reminder.update({
       where: { id },
       data: {
         ...(title !== undefined && { title }),
         ...(description !== undefined && { description }),
-        ...(dueAt !== undefined && { dueAt: new Date(dueAt) }),
+        ...(parsedDueAt !== undefined && { dueAt: parsedDueAt }),
         ...(priority !== undefined && { priority: priority as Priority }),
         ...(isDone !== undefined && { isDone: Boolean(isDone) }),
       } as any,

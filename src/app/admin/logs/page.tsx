@@ -80,7 +80,7 @@ export default function AdminLogsPage() {
           <div className="flex items-center gap-3">
             <ClockIcon className="h-7 w-7 text-blue-500" />
             <div>
-              <h1 className="text-2xl font-bold text-foreground">System Logs</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">System Logs</h1>
               <p className="text-sm text-muted-foreground">{total} Aktivitäten gesamt</p>
             </div>
           </div>
@@ -102,6 +102,7 @@ export default function AdminLogsPage() {
           ) : activities.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">Keine Aktivitäten gefunden.</div>
           ) : (
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-(--border)">
                 <tr>
@@ -139,6 +140,7 @@ export default function AdminLogsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
 

@@ -730,7 +730,7 @@ export default function ApplicationTimeline({
                       {isEditing ? (
                         // ── Bearbeitungsmodus ──
                         <div className="space-y-2">
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                               <label htmlFor="tl-edit-type" className="block text-xs text-gray-500 mb-1">Typ</label>
                               <select
@@ -777,7 +777,7 @@ export default function ApplicationTimeline({
                             rows={3} aria-label="Beschreibung"
                             className="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 bg-white dark:bg-gray-900 text-gray-900 dark:text-white resize-none"
                           />
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input
                               id="tl-edit-itbereich" name="tl-edit-itbereich" type="text"
                               value={editForm.itBereich}

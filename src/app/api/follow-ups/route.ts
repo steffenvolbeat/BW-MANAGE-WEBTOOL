@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/database";
+import { enforceRateLimit } from "@/lib/security/rateLimit";
 
 const VALID_FOLLOWUP_TYPES = ["EMAIL", "PHONE", "LINKEDIN", "IN_PERSON"] as const;
 
@@ -22,7 +23,7 @@ async function callClaude(prompt: string, imageBase64?: string, imageMediaType?:
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "claude-3-5-haiku-20241022", max_tokens: 2048, messages: [{ role: "user", content }] }),
+    body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 2048, messages: [{ role: "user", content }] }),
   });
   if (!res.ok) throw new Error(`Anthropic ${res.status}`);
   const data = await res.json();
@@ -58,6 +59,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const rl = enforceRateLimit(req, "follow-ups:create", { max: 20, windowMs: 60 * 60_000 });
+    if (rl) return rl;
+
     const user = await getCurrentUser();
     if (user.role === "MANAGER" || user.role === "VERMITTLER") {
       return NextResponse.json({ error: "Keine Schreibrechte" }, { status: 403 });

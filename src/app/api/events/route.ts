@@ -145,11 +145,24 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Event not found or access denied" }, { status: 404 });
     }
 
-    if (updateData.date) updateData.date = new Date(updateData.date);
+    // Whitelist erlaubter Felder — verhindert Relation-Injection (IDOR via applicationId)
+    const safeUpdate: Record<string, unknown> = {};
+    const ALLOWED_EVENT_FIELDS = ["title", "description", "type", "date", "time", "duration", "location", "company", "notes"];
+    for (const field of ALLOWED_EVENT_FIELDS) {
+      if (field in updateData) safeUpdate[field] = updateData[field];
+    }
+
+    if (safeUpdate.date) {
+      const parsed = new Date(safeUpdate.date as string);
+      if (isNaN(parsed.getTime())) {
+        return NextResponse.json({ error: "Ungültiges Datumsformat" }, { status: 400 });
+      }
+      safeUpdate.date = parsed;
+    }
 
     const updatedEvent = await db.event.update({
       where: { id },
-      data: updateData,
+      data: safeUpdate,
       include: { application: true },
     });
 

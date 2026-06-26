@@ -77,6 +77,12 @@ export async function PUT(req: NextRequest) {
     });
     if (!existing) return NextResponse.json({ error: "Karte nicht gefunden" }, { status: 404 });
 
+    // Validate columnId belongs to the SAME board (prevents cross-board card injection)
+    if (columnId !== undefined) {
+      const col = await prisma.boardColumn.findFirst({ where: { id: columnId, boardId: existing.boardId } });
+      if (!col) return NextResponse.json({ error: "Spalte nicht im Board gefunden" }, { status: 400 });
+    }
+
     const card = await prisma.card.update({
       where: { id },
       data: {

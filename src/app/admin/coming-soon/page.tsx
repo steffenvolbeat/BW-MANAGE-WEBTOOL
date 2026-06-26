@@ -785,7 +785,7 @@ export default function ComingSoonPage() {
   }
 
   return (
-    <div className="min-h-screen bg-(--surface) text-foreground">
+    <div className="min-h-screen bg-(--surface) text-foreground pb-24">
       {/* Header */}
       <header className="bg-(--card) shadow-sm border-b border-(--border)">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">

@@ -44,16 +44,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Headline und Bio erforderlich" }, { status: 400 });
     }
 
-    const portfolioSlug = slug ?? user.id.slice(-8);
+    // Auto-Slug: letzten 12 Zeichen der User-ID (ausreichend eindeutig) + Zufallssuffix bei Kollision
+    const baseSlug = slug ?? `u-${user.id.slice(-12)}`;
+    let portfolioSlug = baseSlug;
 
-    // Slug-Konflikt prüfen
-    if (slug) {
-      const conflicting = await prisma.portfolioProfile.findFirst({
-        where: { slug, userId: { not: user.id } },
-      });
-      if (conflicting) {
+    // Slug-Konflikt prüfen — immer, nicht nur bei explizitem slug
+    const conflicting = await prisma.portfolioProfile.findFirst({
+      where: { slug: portfolioSlug, userId: { not: user.id } },
+    });
+    if (conflicting) {
+      if (slug) {
         return NextResponse.json({ error: "Dieser Slug ist bereits vergeben" }, { status: 409 });
       }
+      // Auto-Slug: Suffix anhängen
+      portfolioSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
     }
 
     const profile = await prisma.portfolioProfile.upsert({

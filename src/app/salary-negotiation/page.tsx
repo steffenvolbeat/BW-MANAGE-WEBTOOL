@@ -132,19 +132,19 @@ export default function SalaryCoachPage() {
       {result && strategy && (
         <div className="space-y-6">
           {/* Überblick */}
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-(--card) border border-(--border) rounded-xl p-5 text-center">
               <p className="text-(--muted) text-sm">Einstiegsgebot</p>
-              <p className="text-3xl font-bold text-green-600">{fmt(result.openingOffer)}</p>
+              <p className="text-2xl sm:text-3xl font-bold text-green-600">{fmt(result.openingOffer)}</p>
             </div>
             <div className="bg-(--card) border border-(--border) rounded-xl p-5 text-center">
               <p className="text-(--muted) text-sm">Markt-Median</p>
-              <p className="text-3xl font-bold text-blue-600">{fmt(result.marketRange?.median ?? 0)}</p>
+              <p className="text-2xl sm:text-3xl font-bold text-blue-600">{fmt(result.marketRange?.median ?? 0)}</p>
               <p className="text-xs text-(--muted)">{fmt(result.marketRange?.min ?? 0)} – {fmt(result.marketRange?.max ?? 0)}</p>
             </div>
             <div className="bg-(--card) border border-(--border) rounded-xl p-5 text-center">
               <p className="text-(--muted) text-sm">Strategie</p>
-              <p className={`text-2xl font-bold ${strategy.color}`}>{strategy.label}</p>
+              <p className={`text-xl sm:text-2xl font-bold ${strategy.color}`}>{strategy.label}</p>
               <p className="text-xs text-(--muted)">Konfidenz: {result.confidenceScore}%</p>
             </div>
           </div>

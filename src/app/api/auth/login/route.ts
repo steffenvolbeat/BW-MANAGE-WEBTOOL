@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     if (!user || !user.password) {
       // Dummy-Vergleich, um Timing-Unterschied (E-Mail-Enumeration) zu verhindern
-      await bcrypt.compare(password, "$2a$12$dummydummydummydummydudummydummydummydummydummydumm");
+      await bcrypt.compare(password, "$2a$12$WsHzn2gfBsT8XQkZsyH35.ZKpRVuouiLFa4J4X6/Rtg2VQwZP1Cu6");
       return NextResponse.json({ error: "Ungültige E-Mail-Adresse oder Passwort." }, { status: 401 });
     }
 

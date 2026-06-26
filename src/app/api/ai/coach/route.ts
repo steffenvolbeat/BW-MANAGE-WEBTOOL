@@ -33,7 +33,7 @@ async function runClaudePrivacyCoach(input: {
     return NextResponse.json({ error: "ANTHROPIC_API_KEY fehlt" }, { status: 400 });
   }
 
-  const model = process.env.ANTHROPIC_MODEL || "claude-3-haiku-20240307";
+  const model = process.env.ANTHROPIC_MODEL || "claude-haiku-4-5-20251001";
   const prompt = `Job: ${input.position || "-"} @ ${input.company || "-"}.
 Anforderungen: ${input.requirements || input.jobDescription || "-"}.
 Profil/Anschreiben: ${input.applicantText}.

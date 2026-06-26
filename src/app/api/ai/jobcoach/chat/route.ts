@@ -117,7 +117,7 @@ async function callAnthropic(
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey || apiKey === "set_me") throw new Error("no_anthropic_key");
 
-  const model = process.env.ANTHROPIC_MODEL ?? "claude-3-5-haiku-20241022";
+  const model = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5-20251001";
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -261,7 +261,7 @@ export async function POST(request: Request) {
     // Providerreihenfolge: Anthropic → OpenAI-compat → lokal
     try {
       reply = await callAnthropic(messages, systemPrompt);
-      backend = process.env.ANTHROPIC_MODEL ?? "claude-3-5-haiku-20241022";
+      backend = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5-20251001";
     } catch (e1) {
       const err1 = e1 as Error;
       if (

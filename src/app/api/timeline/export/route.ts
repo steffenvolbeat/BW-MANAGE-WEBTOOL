@@ -11,12 +11,18 @@ export async function GET(req: NextRequest) {
     return handleGuardError(err);
   }
 
+  const VALID_TIMELINE_TYPES = ["STATUS_CHANGE", "NOTE", "COVER_LETTER", "CV_UPDATE", "ACTIVITY", "CALENDAR_EVENT", "MANUAL"];
+
   const { searchParams } = new URL(req.url);
   const company = searchParams.get("company") || undefined;
-  const type = searchParams.get("type") || undefined;
+  const typeParam = searchParams.get("type") || undefined;
+
+  if (typeParam && !VALID_TIMELINE_TYPES.includes(typeParam)) {
+    return NextResponse.json({ error: `Ungültiger type-Wert. Erlaubt: ${VALID_TIMELINE_TYPES.join(", ")}` }, { status: 400 });
+  }
 
   const where: Record<string, unknown> = { userId: user.id };
-  if (type) where.type = type;
+  if (typeParam) where.type = typeParam;
 
   const entries = await prisma.applicationTimeline.findMany({
     where,

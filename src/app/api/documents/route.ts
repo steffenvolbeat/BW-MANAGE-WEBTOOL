@@ -62,7 +62,14 @@ export async function POST(request: Request) {
     const name = form.get("name")?.toString() || file?.name;
     const description = form.get("description")?.toString() || undefined;
     const tagsRaw = form.get("tags")?.toString();
-    const tags = tagsRaw ? JSON.parse(tagsRaw) : [];
+    let tags: unknown[] = [];
+    if (tagsRaw) {
+      try { tags = JSON.parse(tagsRaw); }
+      catch { return NextResponse.json({ error: "Ungültiges JSON in tags" }, { status: 400 }); }
+    }
+    if (!Array.isArray(tags)) {
+      return NextResponse.json({ error: "tags muss ein Array sein" }, { status: 400 });
+    }
     const fileBrowserFolderId = form.get("fileBrowserFolderId")?.toString() || null;
 
     if (!name) {

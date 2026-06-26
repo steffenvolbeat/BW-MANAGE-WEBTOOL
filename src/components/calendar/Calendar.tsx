@@ -324,7 +324,7 @@ export default function Calendar() {
   };
 
   return (
-    <div className="calendar-shell space-y-6">
+    <div className="calendar-shell space-y-6 pb-24">
       {/* Header */}
       <div className={`${tone.panel} rounded-xl p-4 sm:p-6 shadow-lg border ${tone.border}`}>
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">

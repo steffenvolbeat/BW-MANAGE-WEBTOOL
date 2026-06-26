@@ -122,15 +122,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Ungültige URL" }, { status: 400 });
     }
 
-    // Blocklist: keine internen/privaten Adressen
+    // SSRF-Schutz: keine internen/privaten/Metadata-Adressen
     const hostname = parsedUrl.hostname;
-    if (
+    const isPrivate =
       hostname === "localhost" ||
+      hostname === "0.0.0.0" ||
+      hostname === "::1" ||
       hostname.startsWith("127.") ||
-      hostname.startsWith("192.168.") ||
       hostname.startsWith("10.") ||
-      hostname.endsWith(".internal")
-    ) {
+      hostname.startsWith("192.168.") ||
+      hostname.startsWith("169.254.") ||  // AWS/GCP/Azure Metadata-Endpunkt
+      hostname === "metadata.google.internal" ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname) ||  // Docker 172.16–172.31
+      hostname.endsWith(".internal") ||
+      hostname.endsWith(".local") ||
+      hostname.startsWith("fd") ||        // IPv6 Unique-Local (fd00::/8)
+      hostname.startsWith("fc");          // IPv6 Unique-Local (fc00::/7)
+    if (isPrivate) {
       return NextResponse.json({ error: "Diese URL ist nicht erlaubt" }, { status: 400 });
     }
 
@@ -170,8 +178,8 @@ export async function POST(request: Request) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-3-5-haiku-20241022",
-        max_tokens: 4096,
+        model: "claude-sonnet-4-6",
+        max_tokens: 8192,
         messages: [{ role: "user", content: prompt }],
       }),
     });

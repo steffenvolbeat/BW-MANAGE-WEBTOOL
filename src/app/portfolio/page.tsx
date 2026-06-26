@@ -137,7 +137,7 @@ export default function PortfolioPage() {
 
       {/* Stats aus echten Daten */}
       {userData && (
-        <div className="grid grid-cols-3 sm:grid-cols-3 gap-2 sm:gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-8">
           {[
             { label: "Bewerbungen", value: userData.applications.length, icon: "📨" },
             { label: "Dokumente", value: userData.documents.length, icon: "📄" },

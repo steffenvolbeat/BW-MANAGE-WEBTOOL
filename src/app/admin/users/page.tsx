@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
           <div className="flex items-center gap-3">
             <ShieldCheckIcon className="h-8 w-8 text-purple-500" />
             <div>
-              <h1 className="text-2xl font-bold text-foreground">Benutzerverwaltung</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">Benutzerverwaltung</h1>
               <p className="text-(--muted)">Rollen und Status aller Benutzer verwalten</p>
             </div>
           </div>
@@ -220,6 +220,7 @@ export default function AdminUsersPage() {
               <span className="ml-2 text-(--muted)">Benutzer werden geladen…</span>
             </div>
           ) : (
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-(--surface) border-b border-(--border)">
                 <tr>
@@ -322,6 +323,7 @@ export default function AdminUsersPage() {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </div>
 

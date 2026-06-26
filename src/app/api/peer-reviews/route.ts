@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/database";
+import { enforceRateLimit } from "@/lib/security/rateLimit";
 
 export async function GET() {
   try {
@@ -21,11 +22,11 @@ export async function GET() {
         },
         orderBy: { createdAt: "desc" },
       }),
+      // Nur anonymisierte offene Requests anzeigen — kein Name der einreichenden Person
       prisma.peerReview.findMany({
-        where: { authorId: { not: user.id }, targetId: { not: user.id } },
+        where: { authorId: { not: user.id }, targetId: { not: user.id }, feedback: "PENDING" },
         select: {
           id: true, documentType: true, createdAt: true,
-          target: { select: { name: true } },
         },
         orderBy: { createdAt: "desc" },
         take: 10,
@@ -48,6 +49,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const rl = enforceRateLimit(req, "peer-reviews:create", { max: 15, windowMs: 60 * 60_000 });
+    if (rl) return rl;
+
     const user = await getCurrentUser();
     if (user.role === "MANAGER" || user.role === "VERMITTLER") {
       return NextResponse.json({ error: "Keine Schreibrechte" }, { status: 403 });

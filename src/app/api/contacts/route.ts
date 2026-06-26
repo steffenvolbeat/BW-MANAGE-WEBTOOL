@@ -86,7 +86,7 @@ export async function POST(request: Request) {
         position,
         linkedIn,
         xing,
-        notes,
+        notesText: notes ?? null,
         contactType,
       },
       include: {
@@ -153,7 +153,7 @@ export async function PUT(request: Request) {
         ...(updateData.position !== undefined && { position: updateData.position }),
         ...(updateData.linkedIn !== undefined && { linkedIn: updateData.linkedIn }),
         ...(updateData.xing !== undefined && { xing: updateData.xing }),
-        ...(updateData.notes !== undefined && { notes: updateData.notes }),
+        ...(updateData.notes !== undefined && { notesText: updateData.notes }),
         ...(updateData.contactType !== undefined && { contactType: updateData.contactType }),
       },
       include: {

@@ -398,7 +398,7 @@ export default function GlobalApplicationTimeline({ onOpenApplication, viewAs }:
   ];
 
   return (
-    <div className="flex flex-col gap-5 print:gap-3">
+    <div className="flex flex-col gap-5 print:gap-3 pb-24">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3 print:hidden">
         <div>

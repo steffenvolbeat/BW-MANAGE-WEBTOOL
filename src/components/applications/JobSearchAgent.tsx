@@ -59,6 +59,24 @@ const LEVEL_LABELS: Record<JobLevel, string> = {
   ANY: "Alle Level", JUNIOR: "Junior", MID: "Mid-Level", SENIOR: "Senior", LEAD: "Lead / Principal",
 };
 
+const REGION_OPTIONS: Record<string, string[]> = {
+  Deutschland: [
+    "Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg",
+    "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen",
+    "Rheinland-Pfalz", "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen",
+  ],
+  Österreich: [
+    "Wien", "Niederösterreich", "Oberösterreich", "Steiermark", "Tirol",
+    "Salzburg", "Vorarlberg", "Kärnten", "Burgenland",
+  ],
+  Schweiz: [
+    "Zürich", "Bern", "Luzern", "Aargau", "St. Gallen", "Basel-Stadt", "Basel-Landschaft",
+    "Zug", "Genf", "Waadt", "Tessin", "Solothurn", "Thurgau", "Graubünden",
+    "Fribourg", "Schaffhausen", "Wallis", "Schwyz", "Neuchâtel", "Jura",
+    "Glarus", "Uri", "Obwalden", "Nidwalden", "Appenzell Ausserrhoden", "Appenzell Innerrhoden",
+  ],
+};
+
 const MATCH_COLOR = (score: number) =>
   score >= 85 ? "text-green-600" : score >= 70 ? "text-blue-600" : "text-orange-500";
 
@@ -535,11 +553,38 @@ function JobCard({
             <h3 className="font-bold text-gray-900 text-base leading-tight">{job.position}</h3>
 
             {/* Firma */}
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
               <BuildingOffice2Icon className="w-4 h-4 text-gray-400 shrink-0" />
               <span className="text-sm text-gray-700 font-medium">{job.company}</span>
               <span className="text-xs text-gray-400">· {job.companySize}</span>
+              {job.companyFounded && (
+                <span className="text-xs text-gray-400">· gegr. {job.companyFounded}</span>
+              )}
             </div>
+            {/* Branche + Website-Links — immer sichtbar */}
+            {(job.companyIndustry || job.companyWebsite || job.companyCareerUrl) && (
+              <div className="flex items-center gap-3 mt-0.5 flex-wrap">
+                {job.companyIndustry && (
+                  <span className="text-xs text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-100">
+                    {job.companyIndustry}
+                  </span>
+                )}
+                {job.companyWebsite && (
+                  <a href={job.companyWebsite} target="_blank" rel="noopener noreferrer"
+                    className="text-xs text-blue-500 hover:underline flex items-center gap-0.5"
+                    onClick={(e) => e.stopPropagation()}>
+                    <LinkIcon className="w-3 h-3" /> Website
+                  </a>
+                )}
+                {job.companyCareerUrl && (
+                  <a href={job.companyCareerUrl} target="_blank" rel="noopener noreferrer"
+                    className="text-xs text-emerald-600 hover:underline flex items-center gap-0.5"
+                    onClick={(e) => e.stopPropagation()}>
+                    <LinkIcon className="w-3 h-3" /> Karriereseite
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Ort + Adresse + Gehalt */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500">
@@ -661,7 +706,8 @@ function JobCard({
 
       {/* Expanded Details */}
       {expanded && (
-        <div className="px-4 pb-4 pt-0 border-t border-gray-100 mt-2 space-y-3">
+        <div className="px-4 pb-4 pt-0 border-t border-gray-100 mt-2 space-y-4">
+
           {/* Match-Gründe */}
           <div>
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Warum passend</p>
@@ -677,9 +723,47 @@ function JobCard({
 
           {/* Stellenbeschreibung */}
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Stelle</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Stellenbeschreibung</p>
             <p className="text-sm text-gray-700 leading-relaxed">{job.jobDescription}</p>
           </div>
+
+          {/* Konditionen-Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {job.contractType && (
+              <div className="bg-gray-50 rounded-lg px-3 py-2">
+                <p className="text-xs text-gray-400 mb-0.5">Vertragsart</p>
+                <p className="text-xs font-medium text-gray-800">
+                  {job.contractType === "PERMANENT" ? "Festanstellung" : job.contractType === "FREELANCE" ? "Freelance / Selbstständig" : job.contractType === "TEMP" ? "Zeitarbeit / Befristet" : "Praktikum / Werkstudent"}
+                </p>
+              </div>
+            )}
+            {job.remotePercent && (
+              <div className="bg-gray-50 rounded-lg px-3 py-2">
+                <p className="text-xs text-gray-400 mb-0.5">Homeoffice</p>
+                <p className="text-xs font-medium text-gray-800">{job.remotePercent}</p>
+              </div>
+            )}
+            {job.teamSize && (
+              <div className="bg-gray-50 rounded-lg px-3 py-2">
+                <p className="text-xs text-gray-400 mb-0.5">Teamgröße</p>
+                <p className="text-xs font-medium text-gray-800">{job.teamSize}</p>
+              </div>
+            )}
+            {job.languageRequirements && (
+              <div className="bg-gray-50 rounded-lg px-3 py-2">
+                <p className="text-xs text-gray-400 mb-0.5">Sprachen</p>
+                <p className="text-xs font-medium text-gray-800">{job.languageRequirements}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Bewerbungsprozess */}
+          {job.interviewSteps && (
+            <div className="bg-indigo-50 rounded-lg px-3 py-2.5">
+              <p className="text-xs font-semibold text-indigo-700 uppercase tracking-wide mb-1">Bewerbungsprozess</p>
+              <p className="text-xs text-indigo-800 leading-relaxed">{job.interviewSteps}</p>
+            </div>
+          )}
 
           {/* Benefits */}
           <div>
@@ -694,9 +778,52 @@ function JobCard({
           </div>
 
           {/* Unternehmen */}
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Über {job.company}</p>
-            <p className="text-xs text-gray-600">{job.companyDescription}</p>
+          <div className="bg-gray-50 rounded-xl p-3 space-y-2.5">
+            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Über {job.company}</p>
+            {/* Meta-Info */}
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+              {job.companyFounded && (
+                <span>Gegründet: <strong className="text-gray-700">{job.companyFounded}</strong></span>
+              )}
+              {job.companyIndustry && (
+                <span>Branche: <strong className="text-gray-700">{job.companyIndustry}</strong></span>
+              )}
+              <span>Größe: <strong className="text-gray-700">{job.companySize}</strong></span>
+            </div>
+            {/* Beschreibung */}
+            <p className="text-xs text-gray-600 leading-relaxed">{job.companyDescription}</p>
+            {/* Unternehmens-Tech-Stack */}
+            {job.companyTech && job.companyTech.length > 0 && (
+              <div>
+                <p className="text-xs text-gray-400 mb-1">Intern verwendete Technologien</p>
+                <div className="flex flex-wrap gap-1">
+                  {job.companyTech.map((t) => (
+                    <span key={t} className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* Kultur */}
+            {job.workCulture && (
+              <p className="text-xs text-gray-500 italic">💼 {job.workCulture}</p>
+            )}
+            {/* Links */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {job.companyWebsite && (
+                <a href={job.companyWebsite} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                  onClick={(e) => e.stopPropagation()}>
+                  <LinkIcon className="w-3 h-3" /> Website
+                </a>
+              )}
+              {job.companyCareerUrl && (
+                <a href={job.companyCareerUrl} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-emerald-600 hover:underline"
+                  onClick={(e) => e.stopPropagation()}>
+                  <LinkIcon className="w-3 h-3" /> Karriereseite
+                </a>
+              )}
+            </div>
           </div>
 
           {/* Deadline */}
@@ -720,6 +847,51 @@ function JobCard({
               Zur Stellenanzeige / Karriereseite →
             </a>
           )}
+
+          {/* Echte Stellenbörsen-Suche */}
+          <div>
+            <p className="text-xs text-gray-400 mb-1.5">Aktuelle Stellen auf Jobportalen suchen:</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                {
+                  label: "StepStone",
+                  color: "bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100",
+                  url: `https://www.stepstone.de/jobs/${encodeURIComponent(job.position)}/in-${encodeURIComponent(job.location.split(/[\s,/]/)[0])}.html`,
+                },
+                {
+                  label: "LinkedIn Jobs",
+                  color: "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100",
+                  url: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(job.position + " " + job.company)}&location=${encodeURIComponent(job.location.split(/[\s,/]/)[0])}`,
+                },
+                {
+                  label: "Indeed",
+                  color: "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100",
+                  url: `https://de.indeed.com/jobs?q=${encodeURIComponent(job.position + " " + job.company)}&l=${encodeURIComponent(job.location.split(/[\s,/]/)[0])}`,
+                },
+                {
+                  label: "XING",
+                  color: "bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100",
+                  url: `https://www.xing.com/jobs/search?keywords=${encodeURIComponent(job.position)}&location=${encodeURIComponent(job.location.split(/[\s,/]/)[0])}`,
+                },
+                ...(job.country === "Österreich" ? [{
+                  label: "karriere.at",
+                  color: "bg-red-50 text-red-700 border-red-200 hover:bg-red-100",
+                  url: `https://www.karriere.at/jobs/${encodeURIComponent(job.position)}/${encodeURIComponent(job.location.split(/[\s,/]/)[0])}`,
+                }] : []),
+                ...(job.country === "Schweiz" ? [{
+                  label: "jobs.ch",
+                  color: "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100",
+                  url: `https://www.jobs.ch/de/stellen/?term=${encodeURIComponent(job.position)}&location=${encodeURIComponent(job.location.split(/[\s,/]/)[0])}`,
+                }] : []),
+              ].map((jb) => (
+                <a key={jb.label} href={jb.url} target="_blank" rel="noopener noreferrer"
+                  className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-colors ${jb.color}`}
+                  onClick={(e) => e.stopPropagation()}>
+                  {jb.label} →
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -739,12 +911,15 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
   const [techStackInput, setTechStackInput] = useState("");
   const [techStack, setTechStack] = useState<string[]>([]);
   const [searchCountries, setSearchCountries] = useState<string[]>(["Deutschland"]);
+  const [selectedRegion, setSelectedRegion] = useState<string>("");
 
   // State
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jobs, setJobs] = useState<JobMatch[]>([]);
   const [profileAnalysis, setProfileAnalysis] = useState<ProfileAnalysis | null>(null);
+  const [searchedWeb, setSearchedWeb] = useState(false);
+  const [dataSource, setDataSource] = useState<string>("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const [sortKey, setSortKey] = useState<SortKey>("matchScore");
   const [lastSearched, setLastSearched] = useState<Date | null>(null);
@@ -812,9 +987,12 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
   };
 
   const toggleCountry = (country: string) => {
-    setSearchCountries((prev) =>
-      prev.includes(country) ? prev.filter((c) => c !== country) : [...prev, country]
-    );
+    setSearchCountries((prev) => {
+      const next = prev.includes(country) ? prev.filter((c) => c !== country) : [...prev, country];
+      setSelectedRegion("");
+      setLocation("");
+      return next;
+    });
   };
 
   // URL-Scanner
@@ -895,6 +1073,8 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
       const data = await res.json();
       setJobs(data.jobs ?? []);
       setProfileAnalysis(data.profileAnalysis ?? null);
+      setSearchedWeb(data.searchedWeb ?? false);
+      setDataSource(data.dataSource ?? "");
       setLastSearched(new Date());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unbekannter Fehler");
@@ -1177,7 +1357,7 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                 {/* Standort */}
                 <div>
                   <label htmlFor="search-location" className="text-xs font-medium text-gray-500 uppercase tracking-wide block mb-1.5">
-                    Standort / Stadt
+                    Standort / Stadt / Bundesland / Kanton
                   </label>
                   <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                     <MapPinIcon className="w-4 h-4 text-gray-400 shrink-0" />
@@ -1187,7 +1367,7 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="z.B. München, Wien, Zürich…"
+                      placeholder="z.B. Bayern, Wien, Kanton Zürich, Steiermark…"
                       className="flex-1 bg-transparent text-sm outline-none text-gray-800 placeholder-gray-400"
                     />
                   </div>
@@ -1215,6 +1395,41 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                     ))}
                   </div>
                 </div>
+
+                {/* Region / Bundesland / Kanton */}
+                {searchCountries.length > 0 && (
+                  <div>
+                    <label htmlFor="search-region" className="text-xs font-medium text-gray-500 uppercase tracking-wide block mb-1.5">
+                      Bundesland / Kanton
+                    </label>
+                    <select
+                      id="search-region"
+                      name="search-region"
+                      value={selectedRegion}
+                      onChange={(e) => {
+                        const region = e.target.value;
+                        setSelectedRegion(region);
+                        setLocation(region);
+                      }}
+                      className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-400"
+                    >
+                      <option value="">— Gesamtes Land (alle Regionen) —</option>
+                      {searchCountries.flatMap((country) => {
+                        const regions = REGION_OPTIONS[country] ?? [];
+                        if (regions.length === 0) return [];
+                        const flag = country === "Deutschland" ? "🇩🇪" : country === "Österreich" ? "🇦🇹" : "🇨🇭";
+                        return [
+                          <option key={`h_${country}`} disabled className="font-bold text-gray-800">
+                            {flag} {country}
+                          </option>,
+                          ...regions.map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          )),
+                        ];
+                      })}
+                    </select>
+                  </div>
+                )}
 
                 {/* Arbeitsmodell */}
                 <div>
@@ -1404,6 +1619,27 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                   <h3 className="font-bold text-gray-900 text-base">
                     {jobs.length} Stellen gefunden
                   </h3>
+                  {["bundesagentur", "arbeitnow", "adzuna", "jobicy"].includes(dataSource) ? (
+                    <span className="text-xs px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full font-medium border border-emerald-200">
+                      ✅ Echte Stellen · Mehrere Job-Portale (BA, Arbeitnow, Adzuna, Jobicy, Remotive)
+                    </span>
+                  ) : dataSource === "web_search" ? (
+                    <span className="text-xs px-2 py-1 bg-sky-100 text-sky-700 rounded-full font-medium border border-sky-200">
+                      🌐 Echte Stellen · Internet-Suche
+                    </span>
+                  ) : dataSource === "mixed" ? (
+                    <span className="text-xs px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full font-medium border border-emerald-200">
+                      ✅ Echte Stellen · DACH Job-Portale + KI-ergänzt
+                    </span>
+                  ) : dataSource === "ai_generated" ? (
+                    <span className="text-xs px-2 py-1 bg-amber-50 text-amber-700 rounded-full font-medium border border-amber-200">
+                      🤖 KI-generiert · Beispiel-Stellen
+                    </span>
+                  ) : searchedWeb ? (
+                    <span className="text-xs px-2 py-1 bg-sky-100 text-sky-700 rounded-full font-medium border border-sky-200">
+                      🌐 Internet durchsucht
+                    </span>
+                  ) : null}
                   {highMatches > 0 && (
                     <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full font-medium flex items-center gap-1">
                       <StarSolid className="w-3 h-3" />
@@ -1441,12 +1677,12 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Agent bereit</h3>
                 <p className="text-gray-500 text-sm max-w-md leading-relaxed">
-                  Konfiguriere deine Suchpräferenzen links und starte den KI-Agenten. Er analysiert dein Profil und sucht im gesamten DACH-Raum nach passenden IT-Stellen für dich.
+                  Konfiguriere deine Suchpräferenzen links und starte den KI-Agenten. Er analysiert dein Profil und sucht auf <strong>6 Job-Portalen</strong> (Bundesagentur, Arbeitnow, Adzuna, Jobicy, Remotive + Web-Suche) nach <strong>50 echten Stellenangeboten</strong> in Deutschland, Österreich und der Schweiz. Du kannst nach Städten, Bundesländern und Kantonen suchen.
                 </p>
                 <div className="mt-6 grid grid-cols-3 gap-4 text-center w-full max-w-sm">
                   {[
                     { icon: "🎯", label: "Profil-Analyse", sub: "Skills & Erfahrung" },
-                    { icon: "🌐", label: "Web-Suche", sub: "Brave Search · Echte Treffer" },
+                    { icon: "🌐", label: "Web-Suche", sub: "Internet-Suche · Echte Treffer" },
                     { icon: "🔗", label: "URL-Scanner", sub: "Karriereseiten direkt lesen" },
                     { icon: "📊", label: "Match-Score", sub: "Passgenaue Vorschläge" },
                   ].map((item) => (
@@ -1469,8 +1705,10 @@ export default function JobSearchAgent({ onClose, onApplicationCreated }: Props)
                 <div className="space-y-1 text-sm text-gray-500">
                   <p>🔍 Analysiere dein Benutzerprofil...</p>
                   <p>📄 Lese hochgeladene Dokumente...</p>
-                  <p>🌐 Durchsuche IT-Stellenmärkte im DACH-Raum...</p>
-                  <p>🎯 Berechne Match-Scores...</p>
+                  <p>🏛️ Bundesagentur für Arbeit — aktuelle DE-Stellen abrufen...</p>
+                  <p>🌐 Arbeitnow, Jobicy, Remotive — DACH-Stellen suchen...</p>
+                  <p>🇦🇹🇨🇭 Adzuna AT/CH — Österreich & Schweiz durchsuchen...</p>
+                  <p>🎯 Berechne Match-Scores für bis zu 50 Stellen...</p>
                 </div>
               </div>
             )}

@@ -1010,7 +1010,7 @@ export default function ApplicationsOverview() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start">
         <div>
@@ -1276,47 +1276,47 @@ export default function ApplicationsOverview() {
 
       {/* Filters */}
       <div className="bg-white p-4 rounded-lg border border-gray-200">
-        <div className="flex flex-col md:flex-row gap-4">
-          {/* Search */}
-          <div className="flex-1">
-            <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                id="app-search"
-                name="search"
-                type="text"
-                placeholder="Nach Firma, Position, Ort, Land, Bundesland, IT-Bereich, Gehalt, Datum suchen..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg placeholder-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
+        <div className="flex flex-col gap-3">
+          {/* Search — always full width */}
+          <div className="relative">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <input
+              id="app-search"
+              name="search"
+              type="text"
+              placeholder="Firma, Position, Ort, IT-Bereich, Status suchen…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
           </div>
 
-          {/* Location Filter */}
-          <div className="flex items-center">
-            <FunnelIcon className="w-4 h-4 text-gray-400 mr-2" />
-            <select
-              id="app-location-filter"
-              name="locationFilter"
-              value={selectedFilter}
-              onChange={(e) => setSelectedFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:focus:ring-blue-400 dark:focus:border-blue-400"
-            >
-              <option value="all">Alle Bewerbungen</option>
-              <option value="inland">Nur Inland</option>
-              <option value="international">Nur International</option>
-            </select>
-          </div>
+          {/* Selects — wrapping row */}
+          <div className="flex flex-wrap gap-2">
+            {/* Location Filter */}
+            <div className="flex items-center gap-1.5 flex-1 min-w-[140px]">
+              <FunnelIcon className="w-4 h-4 text-gray-400 shrink-0" />
+              <select
+                id="app-location-filter"
+                name="locationFilter"
+                value={selectedFilter}
+                onChange={(e) => setSelectedFilter(e.target.value)}
+                className="flex-1 w-full border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+              >
+                <option value="all">Alle Bewerbungen</option>
+                <option value="inland">Nur Inland</option>
+                <option value="international">Nur International</option>
+              </select>
+            </div>
 
           {/* Status Filter */}
-          <div>
+          <div className="flex-1 min-w-[140px]">
             <select
               id="app-status-filter"
               name="statusFilter"
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:focus:ring-blue-400 dark:focus:border-blue-400"
+              className="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
             >
               <option value="all">Alle Status</option>
               <option value="SAVED">Gespeichert</option>
@@ -1338,11 +1338,11 @@ export default function ApplicationsOverview() {
           </div>
 
           {/* Land Filter */}
-          <div>
+          <div className="flex-1 min-w-[140px]">
             <select
               value={selectedCountry}
               onChange={(e) => { setSelectedCountry(e.target.value); setSelectedState("all"); }}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+              className="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
             >
               <option value="all">Alle Länder</option>
               <option value="Deutschland">Deutschland</option>
@@ -1364,7 +1364,7 @@ export default function ApplicationsOverview() {
               <option value="Dänemark">Dänemark</option>
               <option value="Finnland">Finnland</option>
               <option value="Irland">Irland</option>
-              <option value="Vereinigtes Königreich">Vereinigtes Königreich</option>
+              <option value="Vereinigtes Königreich">UK</option>
               <option value="Griechenland">Griechenland</option>
               <option value="Kroatien">Kroatien</option>
               <option value="Slowenien">Slowenien</option>
@@ -1388,11 +1388,11 @@ export default function ApplicationsOverview() {
             if (stateList.length === 0) return null;
             const isKanton = selectedCountry === "Schweiz" || selectedCountry === "Luxemburg";
             return (
-              <div>
+              <div className="flex-1 min-w-[140px]">
                 <select
                   value={selectedState}
                   onChange={(e) => setSelectedState(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+                  className="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
                 >
                   <option value="all">{isKanton ? "Alle Kantone" : "Alle Bundesländer"}</option>
                   {stateList.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -1400,11 +1400,12 @@ export default function ApplicationsOverview() {
               </div>
             );
           })()}
+          </div>{/* /flex-wrap selects row */}
         </div>
       </div>
 
       {/* Applications Table */}
-      <div className="flex items-center gap-3 px-4 py-2 bg-white border border-gray-200 rounded-lg shadow-sm mb-2">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg shadow-sm mb-2">
         <button
           onClick={() => setGroupByCompany((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${groupByCompany ? "bg-indigo-600 text-white border-indigo-700" : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"}`}
@@ -1751,7 +1752,7 @@ export default function ApplicationsOverview() {
                       );
                     return (
                       <div className="border border-blue-200 rounded-lg p-4 bg-blue-50/30 space-y-3">
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label htmlFor={`cl-title-${activeCoverIdx}`} className="block text-xs font-medium text-gray-700 mb-1">Titel</label>
                             <input
@@ -1779,7 +1780,7 @@ export default function ApplicationsOverview() {
                             </select>
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label htmlFor={`cl-sender-${activeCoverIdx}`} className="block text-xs font-medium text-gray-700 mb-1">Absender-Adresse</label>
                             <textarea
@@ -2808,7 +2809,7 @@ export default function ApplicationsOverview() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Absender</label>
                   <textarea

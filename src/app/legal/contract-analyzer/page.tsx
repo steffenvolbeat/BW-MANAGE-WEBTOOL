@@ -67,7 +67,7 @@ export default function LegalContractAnalyzerPage() {
         <div className="flex items-center gap-3 mb-8">
           <DocumentTextIcon className="h-8 w-8 text-red-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Legal Contract Analyzer</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Legal Contract Analyzer</h1>
             <p className="text-gray-600">KI-gestützte Analyse von Arbeitsverträgen und Rechtsdokumenten</p>
           </div>
         </div>
