@@ -111,6 +111,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Sidebar links reserve a separate, bounded column for their small icons. */
+.workspace-sidebar-link > .workspace-sidebar-icon > svg {
+  display: block;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+}
+
 input::placeholder,
 textarea::placeholder,
 .calendar-shell input::placeholder,
@@ -246,7 +257,7 @@ textarea::placeholder,
   border-color: var(--border) !important;
 }
 
-/* DIN-template print layer – always light */
+/* Native browser printing fallback. The settings dialog uses an isolated frame. */
 @media print {
   :root, .dark {
     --background: #ffffff;
@@ -256,27 +267,43 @@ textarea::placeholder,
     --muted: #555555;
   }
   header, aside, nav, footer, .no-print { display: none !important; }
-  body:not(:has([class*="-doc"])) { background: #fff !important; color: #000 !important; }
-
-  /* ── Nuclear: auf Seiten mit einem druckbaren Dokument ────────────────── */
-  /* Alles ausblenden – nur das Dokument bleibt sichtbar
-     [class*="-doc"] trifft cgl-doc, ccy-doc, cpr-doc, ccst-doc usw.     */
-  body:has([class*="-doc"]) * {
-    visibility: hidden !important;
-  }
-  body:has([class*="-doc"]) [class*="-doc"],
-  body:has([class*="-doc"]) [class*="-doc"] * {
-    visibility: visible !important;
-  }
-
-  /* Hintergrund transparent halten damit Template-Farben durchkommen;
-     kein overflow:hidden/height-cap – position:fixed + @page{margin:0}
-     sorgt bereits dafür, dass alles auf genau 1 A4-Seite bleibt.        */
-  html:has([class*="-doc"]),
-  body:has([class*="-doc"]) {
-    background: transparent !important;
+  body { background: #fff !important; }
+  body[data-native-document-print],
+  body[data-native-document-print] [data-native-print-ancestor] {
     margin: 0 !important;
     padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    background: transparent !important;
+  }
+  [data-native-print-ancestor] { display: contents !important; }
+  body[data-native-document-print] > :not([data-native-print-ancestor]):not([data-native-print-document]),
+  [data-native-print-ancestor] > :not([data-native-print-ancestor]):not([data-native-print-document]) { display: none !important; }
+  [data-native-print-document] {
+    position: relative !important;
+    inset: auto !important;
+    width: var(--native-print-width) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    zoom: var(--native-print-scale) !important;
+    transform: none !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  [data-native-print-document] button,
+  [data-native-print-document] input[type="file"] { display: none !important; }
+  [data-native-print-document] textarea {
+    field-sizing: content;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    background: transparent !important;
   }
 }
 

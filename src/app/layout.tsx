@@ -4,6 +4,9 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import JobCoachProvider from "@/components/ai/JobCoachProvider";
 import DashboardBackButton from "@/components/layout/DashboardBackButton";
+import PwaProvider from "@/components/pwa/PwaProvider";
+import DocumentPrintProvider from "@/components/print/DocumentPrintProvider";
+import { DEVELOPMENT_CACHE_CLEANUP_SCRIPT } from "@/lib/pwa/developmentCache";
 import "./globals.css";
 
 const sans = Inter({
@@ -44,6 +47,9 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
+        {process.env.NODE_ENV === "development" && (
+          <script dangerouslySetInnerHTML={{ __html: DEVELOPMENT_CACHE_CLEANUP_SCRIPT }} />
+        )}
         <meta name="theme-color" content="#6366f1" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -55,6 +61,9 @@ export default function RootLayout({
             {children}
             <JobCoachProvider />
             <DashboardBackButton />
+            {/* PWA: Service Worker, Offline-Banner, Installationshinweis */}
+            <PwaProvider />
+            <DocumentPrintProvider />
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -1,0 +1,251 @@
+{
+  "version": 2,
+  "ready": true,
+  "width": 1080,
+  "height": 1920,
+  "sourceSha256": "2436964bf7c62fb42dd1e4bd38d4129f84d5e2fc6d7830c87de4a0dfe9d7ab83",
+  "generator": "local-liveportrait-cpu-posepack",
+  "sourceImage": "../ava-real.jpg",
+  "eyesRegion": {
+    "x": 0.23,
+    "y": 0.3,
+    "width": 0.54,
+    "height": 0.12
+  },
+  "poses": {
+    "sil": "sil.webp",
+    "PP": "PP.webp",
+    "FF": "FF.webp",
+    "TH": "TH.webp",
+    "DD": "DD.webp",
+    "kk": "kk.webp",
+    "CH": "CH.webp",
+    "SS": "SS.webp",
+    "nn": "nn.webp",
+    "RR": "RR.webp",
+    "aa": "aa.webp",
+    "E": "E.webp",
+    "I": "I.webp",
+    "O": "O.webp",
+    "U": "U.webp"
+  },
+  "assets": {
+    "sil": {
+      "file": "sil.webp",
+      "sha256": "d476351ff457e0c56afd404648b781b2d371188ce3fa6afebc7ab56db6f4a451",
+      "bytes": 338212,
+      "cpuSeconds": 0.0,
+      "controls": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "PP": {
+      "file": "PP.webp",
+      "sha256": "29c26c5a3f141d245221697dbe8681440c2c239dcb2af4ab84b829b857e586c8",
+      "bytes": 337934,
+      "cpuSeconds": 0.0,
+      "controls": [
+        -3,
+        0,
+        0,
+        1.0
+      ]
+    },
+    "FF": {
+      "file": "FF.webp",
+      "sha256": "3666ea4b2f70b4df45c5bc67b3b37e2947f4f3017d515cb61e5a19ca274c6e6e",
+      "bytes": 338122,
+      "cpuSeconds": 0.0,
+      "controls": [
+        7,
+        4,
+        -2,
+        0
+      ]
+    },
+    "TH": {
+      "file": "TH.webp",
+      "sha256": "aceedd55d2b0becfbf463fcedbd8c3af4feabb0214b8f53ddf891ca873ec19d9",
+      "bytes": 338290,
+      "cpuSeconds": 0.0,
+      "controls": [
+        12,
+        3,
+        0,
+        0
+      ]
+    },
+    "DD": {
+      "file": "DD.webp",
+      "sha256": "ba80263b627475c03d1da8788888118cb89ce6cd5abffdcbb80224ce50d8ca1d",
+      "bytes": 338152,
+      "cpuSeconds": 0.0,
+      "controls": [
+        7,
+        5,
+        0,
+        0
+      ]
+    },
+    "kk": {
+      "file": "kk.webp",
+      "sha256": "2d8509b018ec7d42fa475bfaec8e13bc3da8668ff67fab08c1e8257b418a2c07",
+      "bytes": 338328,
+      "cpuSeconds": 0.0,
+      "controls": [
+        17,
+        1,
+        0,
+        0
+      ]
+    },
+    "CH": {
+      "file": "CH.webp",
+      "sha256": "0f586693a381be478558701cd45c2122adad9467d7b17d047327b5b366ae6d02",
+      "bytes": 338032,
+      "cpuSeconds": 0.0,
+      "controls": [
+        7,
+        -2,
+        9,
+        0
+      ]
+    },
+    "SS": {
+      "file": "SS.webp",
+      "sha256": "b590ffe595e774952c9636144a6524b2e972b87eb9027a5dae729ba9fe0f36c7",
+      "bytes": 338350,
+      "cpuSeconds": 0.0,
+      "controls": [
+        3,
+        8,
+        0,
+        0
+      ]
+    },
+    "nn": {
+      "file": "nn.webp",
+      "sha256": "985c51093727068b56e0e831462add3b714a9685bf51a2bce27adba8df2b1abb",
+      "bytes": 338026,
+      "cpuSeconds": 0.0,
+      "controls": [
+        4,
+        3,
+        0,
+        0
+      ]
+    },
+    "RR": {
+      "file": "RR.webp",
+      "sha256": "9be3f3061b76fa03c45f7f347ea8de8dc28145965541fd7a9f420a3d6b009cdb",
+      "bytes": 337992,
+      "cpuSeconds": 0.0,
+      "controls": [
+        10,
+        0,
+        8,
+        0
+      ]
+    },
+    "aa": {
+      "file": "aa.webp",
+      "sha256": "09bb5ed913b4d4d173e175d05e45fcde2969270c7876c874c02c398554772270",
+      "bytes": 338704,
+      "cpuSeconds": 0.0,
+      "controls": [
+        42,
+        0,
+        -1,
+        0
+      ]
+    },
+    "E": {
+      "file": "E.webp",
+      "sha256": "d63f303bf193ac39ab4e6160f319f62631fb68258abf1f600890bee6170b0d89",
+      "bytes": 338752,
+      "cpuSeconds": 0.0,
+      "controls": [
+        18,
+        10,
+        -2,
+        0
+      ]
+    },
+    "I": {
+      "file": "I.webp",
+      "sha256": "908583a3ad37e72e203ef93b9e76f47ad213147b0675fbcecee91649cdb126ec",
+      "bytes": 338830,
+      "cpuSeconds": 0.0,
+      "controls": [
+        9,
+        10,
+        0,
+        0
+      ]
+    },
+    "O": {
+      "file": "O.webp",
+      "sha256": "78767001b914a2d2b6c21528c447fed592b1720ecdcf8956b5d6c1d5e8a7f828",
+      "bytes": 337950,
+      "cpuSeconds": 0.0,
+      "controls": [
+        26,
+        -2,
+        14,
+        0
+      ]
+    },
+    "U": {
+      "file": "U.webp",
+      "sha256": "7ea0f580f3d49206119067639a57f1267cb62fe8566c9e024be910757e9469f9",
+      "bytes": 337710,
+      "cpuSeconds": 0.0,
+      "controls": [
+        8,
+        -2,
+        18,
+        0
+      ]
+    },
+    "blink": {
+      "file": "blink.webp",
+      "sha256": "9faa2feb97a406a2b53e7884a25592d350a482a89b99e255114ab7c7c66503b1",
+      "bytes": 337112,
+      "cpuSeconds": 0.0,
+      "controls": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "limitations": [
+    "Precomputed neural target poses, not live video synthesis.",
+    "Viseme targets are approximate; tongue detail is not individually reconstructed."
+  ],
+  "models": [
+    {
+      "file": "appearance_feature_extractor.onnx",
+      "sha256": "d070afccca7f528ffb0ef5052b21588b42225a996661833f7bdede562d1ab921",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/appearance_feature_extractor.onnx",
+      "license": "MIT"
+    },
+    {
+      "file": "motion_extractor.onnx",
+      "sha256": "219a46174297b2b411bb3c5dce48d3a8c8e07a9d82120a0da21f49f58b67fca6",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/motion_extractor.onnx",
+      "license": "MIT"
+    },
+    {
+      "file": "warping_spade-fix.onnx",
+      "sha256": "1bae996fef2fe742d87f10b88c1b9c8fb601fd283ab004e3efa49def9fe58c2d",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/warping_spade-fix.onnx",
+      "license": "MIT"
+    }
+  ],
+  "blink": "blink.webp"
+}

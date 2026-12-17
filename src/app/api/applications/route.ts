@@ -9,6 +9,8 @@ import {
   Priority,
 } from "@prisma/client";
 import { requireActiveUser, assertSameUser, resolveTargetUserId, blockReadOnlyRoles, isReadOnlyRole, handleGuardError } from "@/lib/security/guard";
+import { fireWebhooks } from "@/lib/webhooks/dispatch";
+import { writeAudit, AuditAction } from "@/lib/security/audit";
 
 // Mapping: ApplicationStatus → Kanban-Spaltenname
 const STATUS_TO_COLUMN: Record<string, string> = {
@@ -195,6 +197,25 @@ export async function POST(request: Request) {
         }
       }
     } catch (_) { /* nicht-kritisch */ }
+
+    // Feature 23: Audit-Eintrag
+    await writeAudit({
+      userId: user.id,
+      action: AuditAction.APPLICATION_CREATED,
+      req: request,
+      metadata: { applicationId: application.id, companyName, position, status },
+    });
+
+    // Feature 17: Webhooks auslösen (fire-and-forget)
+    fireWebhooks(user.id, "application.created", {
+      applicationId: application.id,
+      companyName,
+      position,
+      location: application.location,
+      status,
+      jobUrl: application.jobUrl,
+      appliedAt: application.appliedAt,
+    });
 
     return NextResponse.json(application, { status: 201 });
   } catch (error) {
@@ -383,7 +404,44 @@ export async function PUT(request: Request) {
           },
         });
       } catch (_) { /* nicht-kritisch */ }
+
+      // Feature 17: Webhooks bei Statuswechsel
+      const payload = {
+        applicationId: id,
+        companyName: existingApplication.companyName,
+        position: existingApplication.position,
+        oldStatus: existingApplication.status,
+        newStatus: updateData.status,
+        oldStatusLabel: statusLabels[existingApplication.status] ?? existingApplication.status,
+        newStatusLabel: statusLabels[updateData.status] ?? updateData.status,
+        changedAt: new Date().toISOString(),
+      };
+
+      fireWebhooks(user.id, "application.status_changed", payload);
+
+      // Zusätzliche, spezifischere Ereignisse für einfachere Automatisierungen
+      if (updateData.status === "OFFER_RECEIVED") {
+        fireWebhooks(user.id, "application.offer_received", payload);
+      } else if (updateData.status === "REJECTED") {
+        fireWebhooks(user.id, "application.rejected", payload);
+      } else if (updateData.status === "INTERVIEW_SCHEDULED") {
+        fireWebhooks(user.id, "interview.scheduled", payload);
+      }
     }
+
+    // Feature 23: Audit-Eintrag
+    await writeAudit({
+      userId: user.id,
+      action: AuditAction.APPLICATION_UPDATED,
+      req: request,
+      metadata: {
+        applicationId: id,
+        fields: Object.keys(safeUpdate),
+        ...(updateData.status && existingApplication.status !== updateData.status
+          ? { oldStatus: existingApplication.status, newStatus: updateData.status }
+          : {}),
+      },
+    });
 
     return NextResponse.json(updatedApplication);
   } catch (error) {

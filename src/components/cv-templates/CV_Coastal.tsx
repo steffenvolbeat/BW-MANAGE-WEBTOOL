@@ -4,7 +4,7 @@ import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { FONTS, FONT_SIZES, PHOTO_SHAPES, CVData, DEFAULT_CV_DATA, uid } from "./shared";
 import { useCVStorage } from "./useCV";
-import { usePrintScale } from "./usePrintScale";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 
 const DEFAULT_COLORS = { A:"#0077b6", BG:"#f0f8ff", S2:"#e0f0fa", S3:"#c8e6f5", SBG:"#e8f4fb", CT:"#023e6b", CB:"#034b7a", CM:"#5a8aaa" };
 const hex2rgba=(hex:string,a:number)=>{const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`;};
@@ -43,7 +43,6 @@ export default function CV_Coastal() {
   const fnt=curFont.family;const scale=curSize.scale;
   const photoInputRef=useRef<HTMLInputElement>(null);
   const docRef=useRef<HTMLDivElement>(null);
-  const handlePrint = usePrintScale(docRef, 1202, 0.934, scale);
   const setP=(p:Partial<CVData["personal"]>)=>setData(d=>({...d,personal:{...d.personal,...p}}));
   const updProj=(id:string,p:Partial<typeof data.projects[0]>)=>setData(d=>({...d,projects:d.projects.map(x=>x.id===id?{...x,...p}:x)}));
   const updEdu=(id:string,p:Partial<typeof data.education[0]>)=>setData(d=>({...d,education:d.education.map(x=>x.id===id?{...x,...p}:x)}));
@@ -55,19 +54,10 @@ export default function CV_Coastal() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .${PFX}-doc,.${PFX}-doc *{visibility:visible!important;}
-          .${PFX}-doc{position:fixed!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:visible!important;zoom:0.934;box-shadow:none!important;margin:0!important;}
-          .${PFX}-zoom{zoom:1!important;width:100%!important;}
-          .${PFX}-ctrl{display:none!important;}
-        }
       `}</style>
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,backgroundColor:editing?"#16a34a":"transparent",color:editing?"white":A}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={handlePrint} style={{padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${CT}`,backgroundColor:"transparent",color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${CT}`,backgroundColor:"transparent",color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:3,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#ccc"}`,backgroundColor:"transparent",color:showDesign?A:CM}}>🎨 Design</button>
         <button onClick={()=>{resetStorage();setData(JSON.parse(JSON.stringify(DEFAULT_CV_DATA)));setPhotoSrc("");setFontKey("inter");setSizeKey("md");setPhotoShapeKey("circle");setClrs(DEFAULT_COLORS);setShowDesign(false);}} style={{padding:"7px 16px",borderRadius:3,fontSize:13,cursor:"pointer",border:"1px solid #ccc",backgroundColor:"transparent",color:CM,display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:BG,border:`1px solid ${S3}`,borderRadius:4,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -78,7 +68,7 @@ export default function CV_Coastal() {
         </div>)}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"0 2px 20px rgba(0,119,182,0.12)",fontFamily:fnt,overflow: "visible"}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"0 2px 20px rgba(0,119,182,0.12)",fontFamily:fnt,overflow: "visible"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Ocean wave top */}
           <div style={{height:6,background:`linear-gradient(90deg,${A},#0096c7,#00b4d8,${A})`}}/>

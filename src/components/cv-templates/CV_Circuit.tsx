@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── CV Template: Circuit (Tech-Leiterplatten-Design) ────────────────────────
 import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -52,19 +53,10 @@ export default function CV_Circuit() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .${PFX}-doc,.${PFX}-doc *{visibility:visible!important;}
-          .${PFX}-doc{position:fixed!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:hidden!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .${PFX}-zoom{zoom:1!important;width:100%!important;}
-          .${PFX}-ctrl{display:none!important;}
-        }
       `}</style>
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:1,fontSize:13,fontWeight:700,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,backgroundColor:editing?"#16a34a":hex2rgba(A,0.1),color:editing?"#000":A,fontFamily:"monospace"}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"[DONE]":"[EDIT]"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:1,fontSize:13,fontWeight:700,cursor:"pointer",border:`1px solid ${A}`,backgroundColor:hex2rgba(A,0.08),color:A,display:"flex",alignItems:"center",gap:6,fontFamily:"monospace"}}><PrinterIcon style={{width:16,height:16}}/>PRINT</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:1,fontSize:13,fontWeight:700,cursor:"pointer",border:`1px solid ${A}`,backgroundColor:hex2rgba(A,0.08),color:A,display:"flex",alignItems:"center",gap:6,fontFamily:"monospace"}}><PrinterIcon style={{width:16,height:16}}/>PRINT</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:1,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#2a4020"}`,backgroundColor:"transparent",color:showDesign?A:"#3a5030",fontFamily:"monospace"}}>// DESIGN</button>
         <button onClick={()=>{resetStorage();setData(JSON.parse(JSON.stringify(DEFAULT_CV_DATA)));setPhotoSrc("");setFontKey("firacode");setSizeKey("md");setPhotoShapeKey("square");setClrs(DEFAULT_COLORS);setShowDesign(false);}} style={{padding:"7px 16px",borderRadius:1,fontSize:13,cursor:"pointer",border:"1px solid #2a4020",backgroundColor:"transparent",color:"#3a5030",display:"flex",alignItems:"center",gap:6,fontFamily:"monospace"}}><XMarkIcon style={{width:16,height:16}}/>RESET</button>
         {showDesign&&(<div style={{width:"100%",background:"#0a1a08",border:`1px solid ${hex2rgba(A,0.4)}`,borderRadius:2,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -75,7 +67,7 @@ export default function CV_Circuit() {
         </div>)}
       </div>
 
-      <div className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 30px rgba(118,255,3,0.08)`,fontFamily:fnt,overflow: "visible",border:`1px solid ${hex2rgba(A,0.2)}`}}>
+      <div data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 30px rgba(118,255,3,0.08)`,fontFamily:fnt,overflow: "visible",border:`1px solid ${hex2rgba(A,0.2)}`}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Circuit top bar */}
           <div style={{height:3,background:`linear-gradient(90deg,${A},${hex2rgba(A,0.3)},${A})`}}/>

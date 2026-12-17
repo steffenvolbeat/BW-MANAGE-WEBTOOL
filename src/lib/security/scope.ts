@@ -7,8 +7,8 @@ type Where = Record<string, unknown> | undefined;
 type Data  = Record<string, unknown> | undefined;
 
 type ScopedModel = {
-  findMany:  (args?: { where?: Where; include?: any; select?: any; orderBy?: any }) => Promise<any>;
-  findFirst: (args?: { where?: Where; include?: any; select?: any; orderBy?: any }) => Promise<any>;
+  findMany:  (args?: { where?: Where; include?: any; select?: any; orderBy?: any; take?: number; skip?: number }) => Promise<any>;
+  findFirst: (args?: { where?: Where; include?: any; select?: any; orderBy?: any; take?: number; skip?: number }) => Promise<any>;
   count:     (args?: { where?: Where }) => Promise<number>;
   create:    (args: { data: Data; include?: any; select?: any }) => Promise<any>;
   update:    (args: { where: Where; data: Data; include?: any; select?: any }) => Promise<any>;

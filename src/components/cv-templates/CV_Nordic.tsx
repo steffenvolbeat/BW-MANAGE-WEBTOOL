@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── CV Template: Nordic ─────────────────────────────────────────────────────
 import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -86,22 +87,13 @@ export default function CV_Nordic() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc, .${PFX}-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc, .${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:hidden!important; zoom:0.934!important; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,backgroundColor:editing?"#16a34a":"white",color:editing?"white":A}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${A}`,backgroundColor:"white",color:A,display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${A}`,backgroundColor:"white",color:A,display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:3,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${showDesign?A:"#ccc"}`,backgroundColor:"white",color:showDesign?A:"#777"}}>
@@ -120,7 +112,7 @@ export default function CV_Nordic() {
         )}
       </div>
 
-      <div className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"0 1px 8px rgba(0,0,0,0.08)",overflow: "visible",fontFamily:fnt}}>
+      <div data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"0 1px 8px rgba(0,0,0,0.08)",overflow: "visible",fontFamily:fnt}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Header */}
           <div style={{background:S2,padding:"36px 48px 28px",borderBottom:`1px solid ${S3}`}}>

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 import {
   PrinterIcon, PencilSquareIcon, CheckIcon,
   PlusIcon, TrashIcon, EnvelopeIcon, PhoneIcon,
@@ -281,6 +282,7 @@ function CRow({ icon, value, editing, onChange, onDelete, hidden }: { icon:React
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function LebenslaufTemplate() {
+  const docRef = useRef<HTMLDivElement>(null);
   const [data,setData]     = useState<CVData>(JSON.parse(JSON.stringify(DEFAULT_DATA)));
   const [editing,setEditing] = useState(false);
   const [photoSrc,setPhotoSrc] = useState("");
@@ -315,25 +317,6 @@ export default function LebenslaufTemplate() {
       <style>{`
         ${curFont.gf ? `@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');` : ""}
         .cv-doc, .cv-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          body * { visibility: hidden !important; }
-          .cv-doc, .cv-doc * { visibility: visible !important; }
-          .cv-doc {
-            position: absolute !important;
-            top: 0 !important; left: 0 !important;
-            width: 850px !important;
-            min-height: 1202px !important;
-            overflow: hidden !important;
-            zoom: 0.934 !important;
-            box-shadow: none !important; margin: 0 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          .cv-zoom-wrapper { zoom: 1 !important; width: 100% !important; }
-          .cv-doc > div > div:first-child { align-items: flex-start !important; }
-          .cv-ctrl { display: none !important; visibility: hidden !important; }
-        }
       `}</style>
 
       {/* Controls */}
@@ -342,7 +325,7 @@ export default function LebenslaufTemplate() {
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}
           {editing?"Fertig bearbeiten":"Bearbeiten"}
         </button>
-        <button onClick={()=>window.print()} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",fontFamily:FNT}}>
+        <button onClick={()=>requestDocumentPrint(docRef.current)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",fontFamily:FNT}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken / PDF
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${showDesign?"#4f46e5":"#e5e7eb"}`,backgroundColor:showDesign?"#eef2ff":"white",color:showDesign?"#4f46e5":CB,fontFamily:FNT}}>
@@ -390,7 +373,7 @@ export default function LebenslaufTemplate() {
       </div>
 
       {/* Document */}
-      <div className="cv-doc" style={{width:850,margin:"0 auto",fontFamily:fnt,backgroundColor:"white",boxShadow:"0 4px 32px rgba(0,0,0,0.14)",overflow:"hidden"}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className="cv-doc" style={{width:850,margin:"0 auto",fontFamily:fnt,backgroundColor:"white",boxShadow:"0 4px 32px rgba(0,0,0,0.14)",overflow:"hidden"}}>
         <div className="cv-zoom-wrapper" style={{width:Math.round(850/scale),zoom:scale}}>
         <div style={{display:"flex"}}>
 

@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Vaporwave (Aesthetic, Pastel, Grid) ───────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -37,23 +38,14 @@ export default function CL_Vaporwave(){
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc * { font-family:${fnt}!important; }
-        @media print {
-          @page { size:A4 portrait; margin:0; }
-          *,*::before,*::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc,.${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934!important; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${A}`,background:editing?A:"transparent",color:editing?"#1a0838":A,display:"flex",alignItems:"center",gap:6,textShadow:editing?"none":`0 0 6px ${A}`}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${CYAN}`,background:"transparent",color:CYAN,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${CYAN}`,background:"transparent",color:CYAN,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>{setData(JSON.parse(JSON.stringify(DEFAULT_CL_DATA)));setClrs(DEFAULT_COLORS);}} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"2px solid #333",background:"transparent",color:"#666",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:14,height:14}}/>Reset</button>
       </div>
 
-      <div className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px ${hex2rgba(A,0.18)}`,overflow:"visible",backgroundImage:`linear-gradient(${hex2rgba(A,0.03)} 1px, transparent 1px), linear-gradient(90deg, ${hex2rgba(CYAN,0.03)} 1px, transparent 1px)`,backgroundSize:"24px 24px"}}>
+      <div data-print-document data-print-title="Anschreiben" className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px ${hex2rgba(A,0.18)}`,overflow:"visible",backgroundImage:`linear-gradient(${hex2rgba(A,0.03)} 1px, transparent 1px), linear-gradient(90deg, ${hex2rgba(CYAN,0.03)} 1px, transparent 1px)`,backgroundSize:"24px 24px"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           <div style={{background:`linear-gradient(135deg, ${HD}, ${hex2rgba(A,0.2)})`,padding:"32px 48px 22px",borderBottom:`2px solid ${A}55`}}>
             <E value={data.personal.name} onChange={v=>setP({name:v})} editing={editing} style={{fontSize:28,fontWeight:900,color:CT,display:"block",textShadow:`0 0 16px ${A}, 0 0 32px ${A}55`,letterSpacing:"0.04em"}}/>

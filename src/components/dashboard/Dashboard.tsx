@@ -1,8 +1,9 @@
 "use client";
 
 import { useAppUser } from "@/hooks/useAppUser";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import AreaOverview from "@/components/navigation/AreaOverview";
 import {
   BriefcaseIcon,
   ClockIcon,
@@ -43,7 +44,8 @@ type AnalyticsResponse = {
 };
 
 export default function Dashboard() {
-  const { id: userId } = useAppUser();
+  const { id: userId, role } = useAppUser();
+  const isReadOnly = role === "MANAGER" || role === "VERMITTLER";
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -218,9 +220,13 @@ export default function Dashboard() {
         })}
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <Suspense fallback={<div className="rounded-2xl border border-(--border) bg-(--card) p-6 text-sm text-(--muted)">Arbeitsbereiche werden geladen …</div>}>
+        <AreaOverview />
+      </Suspense>
+
+      {!isReadOnly && <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-6">
-          Quick Actions
+          Schnellaktionen
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((action) => {
@@ -238,7 +244,7 @@ export default function Dashboard() {
             );
           })}
         </div>
-      </div>
+      </div>}
 
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-6">

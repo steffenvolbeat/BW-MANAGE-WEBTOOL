@@ -18,6 +18,7 @@ import {
   HomeIcon,
   XMarkIcon,
   BuildingOffice2Icon,
+  ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 
 interface CalendarEvent {
@@ -360,6 +361,15 @@ export default function Calendar() {
               <PlusIcon className="w-4 h-4" />
               Termin hinzufügen
             </button>
+            {/* Feature 8: iCal-Export für Google Calendar / Outlook / Apple Kalender */}
+            <a
+              href="/api/calendar/ics"
+              title="Alle Termine, Meetings, Erinnerungen und Interview-Aufgaben als .ics-Datei"
+              className="inline-flex items-center gap-2 rounded-lg bg-white/10 text-white px-4 py-2 font-semibold border border-white/20 hover:bg-white/20 transition duration-150"
+            >
+              <ArrowDownTrayIcon className="w-4 h-4" />
+              iCal-Export
+            </a>
           </div>
         </div>
       </div>

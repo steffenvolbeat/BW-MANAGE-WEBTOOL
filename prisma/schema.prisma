@@ -21,7 +21,12 @@ model User {
   avatarUrl            String?
   emailVerified        Boolean               @default(false)
   webauthnChallenge    String?
+  /// DSGVO Art. 17: Soft-Delete-Zeitpunkt. Gesetzt = Konto gelöscht & anonymisiert.
+  deletedAt            DateTime?
   achievements         Achievement[]
+  auditLogs            AuditLog[]
+  webhooks             Webhook[]
+  interviewPrepTasks   InterviewPrepTask[]
   activities           Activity[]
   applicationTimelines ApplicationTimeline[]
   applications         Application[]
@@ -87,6 +92,7 @@ model Application {
   meetings     Meeting[]
   notes        Note[]
   reminders    Reminder[]
+  prepTasks    InterviewPrepTask[]
 
   @@map("applications")
 }
@@ -186,6 +192,7 @@ model Event {
   applicationId String?
   application   Application? @relation(fields: [applicationId], references: [id])
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prepTasks     InterviewPrepTask[]
 
   @@map("events")
 }
@@ -507,6 +514,7 @@ model PortfolioProfile {
   skills      String[]
   githubUrl   String?
   linkedinUrl String?
+  xingUrl     String?
   websiteUrl  String?
   theme       String   @default("modern")
   isPublic    Boolean  @default(false)
@@ -638,6 +646,85 @@ model sysinfo_pg {
   @@ignore
 }
 
+/// Feature 23: Audit-Log – vollständiges, unveränderliches Aktionsprotokoll (DSGVO Art. 30).
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  category  String   @default("GENERAL")
+  ip        String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+/// Feature 17: Ausgehende Webhooks für Zapier / n8n / Make.
+model Webhook {
+  id          String            @id @default(cuid())
+  userId      String
+  name        String
+  url         String
+  secret      String
+  events      String[]
+  isActive    Boolean           @default(true)
+  lastStatus  Int?
+  lastFiredAt DateTime?
+  failCount   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries  WebhookDelivery[]
+
+  @@index([userId])
+  @@map("webhooks")
+}
+
+/// Feature 17: Zustellprotokoll je Webhook-Auslösung.
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  webhookId  String
+  event      String
+  payload    Json
+  statusCode Int?
+  success    Boolean  @default(false)
+  error      String?
+  durationMs Int?
+  createdAt  DateTime @default(now())
+  webhook    Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+/// Feature 9: Interview-Vorbereitungs-Timeline (D-7 / D-3 / D-1 / D-0 Aufgaben).
+model InterviewPrepTask {
+  id            String       @id @default(cuid())
+  userId        String
+  eventId       String?
+  applicationId String?
+  title         String
+  description   String?
+  /// Tage vor dem Termin (7 = D-7, 0 = Tag des Interviews)
+  offsetDays    Int
+  dueAt         DateTime
+  isDone        Boolean      @default(false)
+  doneAt        DateTime?
+  createdAt     DateTime     @default(now())
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event         Event?       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dueAt])
+  @@index([eventId])
+  @@map("interview_prep_tasks")
+}
+
 enum BoardRole {
   OWNER
   EDITOR
@@ -655,6 +742,7 @@ enum UserStatus {
   ACTIVE
   INACTIVE
   SUSPENDED
+  DELETED
 }
 
 enum ApplicationStatus {

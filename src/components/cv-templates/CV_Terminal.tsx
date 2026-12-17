@@ -4,7 +4,7 @@ import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { FONTS, FONT_SIZES, PHOTO_SHAPES, CVData, DEFAULT_CV_DATA, uid } from "./shared";
 import { useCVStorage } from "./useCV";
-import { usePrintScale } from "./usePrintScale";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 
 const DEFAULT_COLORS = { A:"#00ff41", BG:"#0a0a0a", S2:"#0d0d0d", S3:"#111111", SBG:"#080808", CT:"#00ff41", CB:"#00cc33", CM:"#008820" };
 const hex2rgba = (hex:string,a:number) => { const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; };
@@ -77,7 +77,6 @@ export default function CV_Terminal() {
   const scale=curSize.scale;
   const photoInputRef=useRef<HTMLInputElement>(null);
   const docRef=useRef<HTMLDivElement>(null);
-  const handlePrint = usePrintScale(docRef, 1202, 0.934, scale);
   const setP=(p:Partial<CVData["personal"]>)=>setData(d=>({...d,personal:{...d.personal,...p}}));
   const updProj=(id:string,p:Partial<typeof data.projects[0]>)=>setData(d=>({...d,projects:d.projects.map(x=>x.id===id?{...x,...p}:x)}));
   const updEdu=(id:string,p:Partial<typeof data.education[0]>)=>setData(d=>({...d,education:d.education.map(x=>x.id===id?{...x,...p}:x)}));
@@ -90,22 +89,13 @@ export default function CV_Terminal() {
         .${PFX}-doc, .${PFX}-doc * { font-family: 'Courier New', monospace !important; }
         @keyframes ${PFX}-blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
         .${PFX}-cursor::after { content:"▋"; animation:${PFX}-blink 1s infinite; color:#00ff41; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc, .${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:`1px solid ${editing?"#16a34a":"rgba(0,255,65,0.5)"}`,backgroundColor:editing?"#16a34a":"rgba(0,255,65,0.1)",color:editing?"white":A,fontFamily:"'Courier New',monospace"}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}$ {editing?"exit":"vim"}
         </button>
-        <button onClick={handlePrint} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:"1px solid rgba(0,255,65,0.3)",backgroundColor:"rgba(0,255,65,0.06)",color:A,display:"flex",alignItems:"center",gap:6,fontFamily:"'Courier New',monospace"}}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:"1px solid rgba(0,255,65,0.3)",backgroundColor:"rgba(0,255,65,0.06)",color:A,display:"flex",alignItems:"center",gap:6,fontFamily:"'Courier New',monospace"}}>
           <PrinterIcon style={{width:16,height:16}}/>$ lp
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?"rgba(0,255,65,0.5)":"rgba(0,255,65,0.1)"}`,backgroundColor:showDesign?"rgba(0,255,65,0.08)":"transparent",color:showDesign?A:"#444",fontFamily:"'Courier New',monospace"}}>
@@ -124,7 +114,7 @@ export default function CV_Terminal() {
         )}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#0a0a0a",boxShadow:`0 0 40px rgba(0,255,65,0.15)`,overflow: "visible",fontFamily:fnt,border:"1px solid rgba(0,255,65,0.2)"}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#0a0a0a",boxShadow:`0 0 40px rgba(0,255,65,0.15)`,overflow: "visible",fontFamily:fnt,border:"1px solid rgba(0,255,65,0.2)"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* macOS-style window bar */}
           <div style={{backgroundColor:"#1a1a1a",padding:"8px 14px",display:"flex",alignItems:"center",gap:7,borderBottom:"1px solid rgba(0,255,65,0.1)"}}>

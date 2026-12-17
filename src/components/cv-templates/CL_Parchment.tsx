@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Parchment (Altes Pergament) ─────────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -37,19 +38,10 @@ export default function CL_Parchment() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap')`:""}
         .clpar-doc,.clpar-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clpar-doc,.clpar-doc *{visibility:visible!important;}
-          .clpar-doc{position:absolute!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:visible!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .clpar-zoom{zoom:1!important;width:100%!important;}
-          .clpar-ctrl{display:none!important;}
-        }
       `}</style>
       <div className="clpar-ctrl" style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,borderRadius:3,backgroundColor:editing?"#16a34a":hex2rgba(A,0.08),color:editing?"white":A,display:"flex",alignItems:"center",gap:6}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${A}`,borderRadius:3,backgroundColor:A,color:"#fef3e2",display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${A}`,borderRadius:3,backgroundColor:A,color:"#fef3e2",display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#b09070"}`,borderRadius:3,backgroundColor:"transparent",color:showDesign?A:"#8a6040"}}>🎨 Design</button>
         <button onClick={doReset} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"1px solid #b09070",borderRadius:3,backgroundColor:"transparent",color:"#8a6040",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:"#f5e6c8",border:`1px solid ${hex2rgba(A,0.3)}`,borderRadius:4,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -58,7 +50,7 @@ export default function CL_Parchment() {
           <div><div style={{fontSize:10,fontWeight:700,color:CM,marginBottom:7,textTransform:"uppercase",letterSpacing:"0.1em"}}>Farben</div><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>{([{k:"A" as const,l:"Braun"},{k:"BG" as const,l:"BG"},{k:"HD" as const,l:"Header"},{k:"S2" as const,l:"Panel"},{k:"CT" as const,l:"Titel"},{k:"CB" as const,l:"Text"},{k:"CM" as const,l:"Meta"}]).map(({k,l})=>(<label key={k} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,cursor:"pointer"}}><input type="color" value={clrs[k]} onChange={e=>setClrs(c=>({...c,[k]:e.target.value}))} style={{width:32,height:32,padding:2,border:`1px solid ${hex2rgba(A,0.3)}`,cursor:"pointer",background:"none"}}/><span style={{fontSize:9,color:CM}}>{l}</span></label>))}<button onClick={()=>setClrs(DEFAULT_COLORS)} style={{padding:"4px 10px",fontSize:11,border:`1px solid ${hex2rgba(A,0.3)}`,background:"transparent",color:CM,cursor:"pointer",alignSelf:"center"}}>↺</button></div></div>
         </div>)}
       </div>
-      <div className="clpar-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 3px 20px rgba(100,50,20,0.25)",fontFamily:fnt,overflow:"hidden"}}>
+      <div data-print-document data-print-title="Anschreiben" className="clpar-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 3px 20px rgba(100,50,20,0.25)",fontFamily:fnt,overflow:"hidden"}}>
         <div className="clpar-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           <div style={{height:6,background:`repeating-linear-gradient(90deg,${A} 0,${A} 4px,${hex2rgba(A,0.3)} 4px,${hex2rgba(A,0.3)} 8px)`}}/>
           <div style={{backgroundColor:HD,padding:"44px 64px 32px",textAlign:"center",borderBottom:`1px solid ${hex2rgba(A,0.2)}`}}>

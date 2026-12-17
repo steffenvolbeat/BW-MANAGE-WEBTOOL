@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── CV Template: Bauhaus ─────────────────────────────────────────────────────
 import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -52,19 +53,10 @@ export default function CV_Bauhaus() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .${PFX}-doc,.${PFX}-doc *{visibility:visible!important;}
-          .${PFX}-doc{position:fixed!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:hidden!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .${PFX}-zoom{zoom:1!important;width:100%!important;}
-          .${PFX}-ctrl{display:none!important;}
-        }
       `}</style>
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:0,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${editing?"#16a34a":A}`,backgroundColor:editing?"#16a34a":A,color:"white"}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontWeight:700,cursor:"pointer",border:"2px solid #1d1d1d",backgroundColor:"#1d1d1d",color:"white",display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontWeight:700,cursor:"pointer",border:"2px solid #1d1d1d",backgroundColor:"#1d1d1d",color:"white",display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${showDesign?A:"#999"}`,backgroundColor:"white",color:showDesign?A:"#999"}}>🎨 Design</button>
         <button onClick={()=>{resetStorage();setData(JSON.parse(JSON.stringify(DEFAULT_CV_DATA)));setPhotoSrc("");setFontKey("nunito");setSizeKey("md");setPhotoShapeKey("circle");setClrs(DEFAULT_COLORS);setShowDesign(false);}} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontWeight:700,cursor:"pointer",border:"2px solid #ccc",backgroundColor:"white",color:"#aaa",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:"white",border:"2px solid #1d1d1d",padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -75,7 +67,7 @@ export default function CV_Bauhaus() {
         </div>)}
       </div>
 
-      <div className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"4px 4px 0px rgba(0,0,0,0.2)",fontFamily:fnt,overflow: "visible"}}>
+      <div data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:"4px 4px 0px rgba(0,0,0,0.2)",fontFamily:fnt,overflow: "visible"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Bauhaus tricolor top bar */}
           <div style={{height:10,display:"flex"}}>

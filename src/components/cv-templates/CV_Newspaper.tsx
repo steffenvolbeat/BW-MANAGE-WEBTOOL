@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── CV Template: Newspaper (Broadsheet Typography) ──────────────────────────
 import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -79,22 +80,13 @@ export default function CV_Newspaper() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc * { font-family:${fnt}!important; }
-        @media print {
-          @page { size:A4 portrait; margin:0; }
-          *,*::before,*::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc,.${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934!important; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${editing?"#16a34a":CT}`,backgroundColor:editing?"#16a34a":"transparent",color:editing?"white":CT,fontFamily:"Georgia, serif"}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={()=>{ const el=docRef.current; if(el){const h=el.scrollHeight;el.style.zoom=(h>1202?(0.934*1202/h):0.934).toFixed(5);} requestAnimationFrame(()=>requestAnimationFrame(()=>window.print())); }} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${CT}`,backgroundColor:CT,color:BG,display:"flex",alignItems:"center",gap:6,fontFamily:"Georgia, serif"}}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${CT}`,backgroundColor:CT,color:BG,display:"flex",alignItems:"center",gap:6,fontFamily:"Georgia, serif"}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${showDesign?RED:CT}`,backgroundColor:"transparent",color:showDesign?RED:CT}}>🎨</button>
@@ -107,7 +99,7 @@ export default function CV_Newspaper() {
         )}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,overflow:"visible",fontFamily:"Georgia, serif",boxShadow:"0 4px 30px rgba(0,0,0,0.2)"}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,overflow:"visible",fontFamily:"Georgia, serif",boxShadow:"0 4px 30px rgba(0,0,0,0.2)"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Newspaper masthead */}
           <div style={{padding:"12px 30px 8px",borderBottom:"3px double #111",textAlign:"center"}}>

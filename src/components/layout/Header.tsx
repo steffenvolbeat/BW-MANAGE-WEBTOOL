@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useAuth } from "@/components/AuthProvider";
@@ -28,6 +28,30 @@ export default function Header({
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
+  const menusRef = useRef<HTMLDivElement>(null);
+  const adminButtonRef = useRef<HTMLButtonElement>(null);
+  const userButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!showAdminMenu && !showUserMenu) return;
+    const closeMenus = () => { setShowAdminMenu(false); setShowUserMenu(false); };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menusRef.current?.contains(event.target)) closeMenus();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      const trigger = showAdminMenu ? adminButtonRef.current : userButtonRef.current;
+      closeMenus();
+      trigger?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showAdminMenu, showUserMenu]);
 
   const initials = user?.name
     ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
@@ -43,9 +67,10 @@ export default function Header({
               type="button"
               className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
               onClick={onMobileMenuToggle}
-              aria-expanded="false"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="app-sidebar"
             >
-              <span className="sr-only">Hauptmenü öffnen</span>
+              <span className="sr-only">{isMobileMenuOpen ? "Hauptmenü schließen" : "Hauptmenü öffnen"}</span>
               {isMobileMenuOpen ? (
                 <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
               ) : (
@@ -60,13 +85,14 @@ export default function Header({
                   <span className="text-white font-bold text-sm">IT</span>
                 </div>
                 <div className="hidden sm:block">
-                  <h1 className="text-xl font-bold">Bewerbungs-Management</h1>
+                  <span className="block text-xl font-bold">Bewerbungs-Management</span>
                   <p className="text-xs text-(--muted) -mt-1">für IT-Profis</p>
                 </div>
               </Link>
               {/* Dashboard Back-Button — immer sichtbar */}
               <Link
                 href="/dashboard"
+                aria-label="Dashboard öffnen"
                 className="flex items-center gap-1.5 px-3 py-2.5 min-h-11 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors shadow-sm"
               >
                 <HomeIcon className="w-4 h-4" />
@@ -76,7 +102,7 @@ export default function Header({
           </div>
 
           {/* Right side */}
-          <div className="flex items-center space-x-3">
+          <div ref={menusRef} className="flex items-center gap-2 sm:gap-3">
             {/* Theme Toggle */}
             <button
               type="button"
@@ -93,17 +119,20 @@ export default function Header({
             </button>
 
             {/* Admin-Menü */}
-            <div className="relative">
+            {user?.role === "ADMIN" && <div className="relative">
               <button
+                ref={adminButtonRef}
                 type="button"
                 className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:border-slate-600 dark:text-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700"
                 onClick={() => { setShowAdminMenu(!showAdminMenu); setShowUserMenu(false); }}
+                aria-expanded={showAdminMenu}
+                aria-controls="header-admin-links"
               >
                 <CogIcon className="h-4 w-4 mr-2" />
                 Admin
               </button>
               {showAdminMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-(--card) rounded-md shadow-lg py-1 z-50 border border-(--border)">
+                <nav id="header-admin-links" aria-label="Verwaltung" className="absolute right-0 mt-2 w-48 bg-(--card) rounded-md shadow-lg py-1 z-50 border border-(--border)">
                   <Link
                     href="/admin/coming-soon"
                     className="block px-4 py-2 text-sm text-foreground hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -125,16 +154,20 @@ export default function Header({
                   >
                     📊 System Logs
                   </Link>
-                </div>
+                </nav>
               )}
-            </div>
+            </div>}
 
             {/* User-Menü mit Logout */}
             <div className="relative">
               <button
+                ref={userButtonRef}
                 type="button"
                 onClick={() => { setShowUserMenu(!showUserMenu); setShowAdminMenu(false); }}
                 className="flex items-center space-x-2 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label={showUserMenu ? "Benutzermenü schließen" : "Benutzermenü öffnen"}
+                aria-expanded={showUserMenu}
+                aria-controls="header-user-links"
               >
                 <div className="w-9 h-9 bg-linear-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow">
                   {user?.avatarUrl ? (
@@ -145,7 +178,7 @@ export default function Header({
               </button>
 
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-56 bg-(--card) rounded-xl shadow-xl py-2 z-50 border border-(--border)">
+                <div id="header-user-links" className="absolute right-0 mt-2 w-56 bg-(--card) rounded-xl shadow-xl py-2 z-50 border border-(--border)">
                   <div className="px-4 py-3 border-b border-(--border)">
                     <p className="text-sm font-semibold text-foreground truncate">{user?.name ?? "Benutzer"}</p>
                     <p className="text-xs text-(--muted) truncate">{user?.email}</p>

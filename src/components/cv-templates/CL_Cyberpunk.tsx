@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Cyberpunk (Neon/Cyber Stil) ───────────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -44,16 +45,6 @@ export default function CL_Cyberpunk() {
         .clcy-doc, .clcy-doc * { font-family: ${fnt} !important; }
         .cyber-glow-pink { text-shadow: 0 0 10px ${A}, 0 0 20px ${A}, 0 0 40px ${A}; }
         .cyber-glow-cyan { text-shadow: 0 0 10px ${CM}, 0 0 20px ${CM}; }
-        @media print {
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clcy-doc,.clcy-doc *{visibility:visible!important;}
-          .clcy-doc{position:absolute!important;top:0!important;left:0!important;width:210mm!important;box-shadow:none!important;margin:0!important;}
-          .clcy-zoom{zoom:1!important;width:100%!important;}
-          .clcy-ctrl{display:none!important;}
-          .cyber-glow-pink,.cyber-glow-cyan{text-shadow:none!important;}
-        }
       `}</style>
 
       {/* Controls */}
@@ -61,7 +52,7 @@ export default function CL_Cyberpunk() {
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${A}`,backgroundColor:editing?"#16a34a":hex2rgba(A,0.15),color:editing?"white":A,display:"flex",alignItems:"center",gap:6}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:"1px solid #555",backgroundColor:"transparent",color:"#aaa",display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:"1px solid #555",backgroundColor:"transparent",color:"#aaa",display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:4,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?CM:"#555"}`,backgroundColor:"transparent",color:showDesign?CM:"#aaa"}}>🎨 Design</button>
@@ -92,7 +83,7 @@ export default function CL_Cyberpunk() {
       </div>
 
       {/* Document */}
-      <div className="clcy-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px ${hex2rgba(A,0.2)}, 0 0 120px ${hex2rgba(CM,0.1)}`,overflow:"hidden",position:"relative",border:`1px solid ${A}33`}}>
+      <div data-print-document data-print-title="Anschreiben" className="clcy-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px ${hex2rgba(A,0.2)}, 0 0 120px ${hex2rgba(CM,0.1)}`,overflow:"hidden",position:"relative",border:`1px solid ${A}33`}}>
         {/* Scanlines overlay */}
         <div style={{position:"absolute",inset:0,backgroundImage:scanlines,pointerEvents:"none",zIndex:10,opacity:0.4}}/>
 

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BW-Manage Job Importer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 390px;
+      min-height: 180px;
+      max-height: 600px;
+      overflow-y: auto;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    #header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      border-bottom: 1px solid #1e40af;
+    }
+    .logo {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; color: #fff; letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .header-text { flex: 1; }
+    .header-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .header-sub { font-size: 11px; color: #93c5fd; margin-top: 1px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.15); border: none; border-radius: 6px;
+      width: 28px; height: 28px; cursor: pointer; color: #fff; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ── Content ────────────────────────────────────────────────────────── */
+    #content { padding: 14px; }
+
+    /* ── Setup Screen ───────────────────────────────────────────────────── */
+    .setup-card {
+      background: #1e293b; border-radius: 10px; padding: 16px;
+      border: 1px solid #334155;
+    }
+    .setup-title { font-weight: 600; font-size: 14px; color: #f1f5f9; margin-bottom: 4px; }
+    .setup-desc { color: #94a3b8; font-size: 12px; margin-bottom: 14px; line-height: 1.5; }
+    label { display: block; font-size: 11px; font-weight: 600; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input[type="text"], input[type="url"], input[type="password"], select {
+      width: 100%;
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      color: #e2e8f0; padding: 7px 10px; font-size: 12px; margin-bottom: 10px;
+      outline: none; transition: border 0.15s;
+    }
+    input:focus, select:focus { border-color: #3b82f6; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 7px; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 600; transition: all 0.15s; width: 100%;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .btn-ghost:hover { background: #334155; color: #e2e8f0; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; width: auto; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+
+    /* ── Job Card ───────────────────────────────────────────────────────── */
+    .job-card {
+      background: #1e293b; border-radius: 10px; padding: 14px;
+      border: 1px solid #334155; margin-bottom: 12px;
+    }
+    .job-source {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+      background: #1d3a6e; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;
+    }
+    .field-group { margin-bottom: 10px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-row { display: flex; gap: 8px; }
+    .field-row .field-group { flex: 1; }
+    textarea {
+      width: 100%; resize: none;
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      color: #e2e8f0; padding: 7px 10px; font-size: 11px; font-family: inherit;
+      outline: none; transition: border 0.15s; line-height: 1.5;
+    }
+    textarea:focus { border-color: #3b82f6; }
+
+    /* ── Status/Loading ──────────────────────────────────────────────────── */
+    .loading {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 28px; color: #64748b;
+    }
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid #334155;
+      border-top-color: #3b82f6; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-bar {
+      padding: 8px 12px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .status-ok { background: #14532d; color: #86efac; border: 1px solid #166534; }
+    .status-err { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .status-warn { background: #422006; color: #fbbf24; border: 1px solid #78350f; }
+
+    /* ── Settings panel ─────────────────────────────────────────────────── */
+    #settings-panel { display: none; }
+    #settings-panel.visible { display: block; }
+    .settings-title { font-weight: 600; font-size: 13px; color: #f1f5f9; margin-bottom: 10px; }
+    .divider { border: none; border-top: 1px solid #334155; margin: 12px 0; }
+    .text-muted { color: #64748b; font-size: 11px; }
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .items-center { align-items: center; }
+    .mt-2 { margin-top: 8px; }
+    .link { color: #60a5fa; text-decoration: none; font-size: 11px; }
+    .link:hover { text-decoration: underline; }
+    .badge {
+      font-size: 10px; padding: 1px 6px; border-radius: 4px;
+      background: #1d3a6e; color: #93c5fd; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="header">
+    <div class="logo">BW</div>
+    <div class="header-text">
+      <div class="header-title">BW-Manage Job Importer</div>
+      <div class="header-sub">Stelle mit 1 Klick speichern</div>
+    </div>
+    <button id="settings-btn" class="icon-btn" title="Einstellungen">⚙</button>
+  </div>
+
+  <div id="content">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>Seite wird analysiert…</span>
+    </div>
+
+    <!-- Settings Panel (hidden by default) -->
+    <div id="settings-panel">
+      <div class="settings-title">⚙ Einstellungen</div>
+      <label>Server URL</label>
+      <input type="url" id="cfg-url" placeholder="https://bw-manage-webtool.vercel.app" />
+      <label>API Token</label>
+      <input type="password" id="cfg-token" placeholder="ext_xxxx…" />
+      <p class="text-muted mt-2">
+        Token erstellen unter <a class="link" id="cfg-dashboard-link" href="#" target="_blank">BW-Manage → Browser-Extension</a>
+      </p>
+      <hr class="divider" />
+      <button class="btn btn-primary" id="cfg-save-btn">Einstellungen speichern</button>
+    </div>
+
+    <!-- Main Job Import Panel (hidden until configured) -->
+    <div id="main-panel" style="display:none;">
+      <div id="status-container"></div>
+      <div id="job-form"></div>
+    </div>
+
+    <!-- Setup Screen (hidden until needed) -->
+    <div id="setup-screen" style="display:none;">
+      <div class="setup-card">
+        <div class="setup-title">🔑 API Token einrichten</div>
+        <div class="setup-desc">
+          Erstelle einen API Token in BW-Manage (Browser-Extension-Seite)
+          und füge ihn hier ein, um Stellen zu speichern.
+        </div>
+        <label>BW-Manage Server URL</label>
+        <input type="url" id="setup-url" placeholder="https://bw-manage-webtool.vercel.app" />
+        <label>API Token</label>
+        <input type="password" id="setup-token" placeholder="ext_…" />
+        <button class="btn btn-primary" id="setup-save-btn">Verbinden</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

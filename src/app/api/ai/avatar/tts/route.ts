@@ -1,83 +1,43 @@
-/**
- * POST /api/ai/avatar/tts
- * Text-to-Speech – ElevenLabs oder Web-Speech-API-Fallback-Hinweis (Feature 3)
- *
- * Body: { text: string, voiceId?: string, language?: "de"|"en" }
- * Response:
- *  - Wenn ELEVENLABS_API_KEY gesetzt: audio/mpeg binary
- *  - Sonst: { useBrowserTTS: true, text } → Client nutzt SpeechSynthesis
- */
 import { NextResponse } from "next/server";
 import { requireActiveUser, handleGuardError } from "@/lib/security/guard";
 import { enforceRateLimit } from "@/lib/security/rateLimit";
+import { parseAvatarSpeechInput, SpeechInputError, synthesizeAvatarSpeech } from "@/lib/avatar/speechSynthesis";
 
-// Gute deutsche/englische ElevenLabs Stimmen (Fallback-IDs)
-const DEFAULT_VOICE_DE = "EXAVITQu4vr4xnSDxMaL"; // Sarah (klar, professionell)
-const DEFAULT_VOICE_EN = "21m00Tcm4TlvDq8ikWAM"; // Rachel (warm, klar)
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
+/** Local neural TTS and phoneme timing from one inference; no cloud service calls. */
 export async function POST(request: Request) {
-  const rlResponse = enforceRateLimit(request, "ai:avatar-tts", { max: 20, windowMs: 60_000 });
-  if (rlResponse) return rlResponse;
+  const limited = enforceRateLimit(request, "ai:avatar-tts", { max: 20, windowMs: 60_000 });
+  if (limited) return limited;
+  try { await requireActiveUser(); }
+  catch (error) { return handleGuardError(error); }
 
+  let input;
   try {
-    await requireActiveUser();
-  } catch (err) {
-    return handleGuardError(err);
+    const raw = await request.text();
+    if (raw.length > 16384) return NextResponse.json({ error: "Die Anfrage ist zu groß." }, { status: 413 });
+    input = parseAvatarSpeechInput(JSON.parse(raw));
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof SpeechInputError ? error.message : "Ungültige Anfrage." }, { status: 400 });
   }
-
   try {
-    const body = await request.json();
-    const text: string = (body.text ?? "").trim().slice(0, 800);
-    const language: "de" | "en" = body.language ?? "de";
-    const voiceId: string = body.voiceId ?? (language === "de" ? DEFAULT_VOICE_DE : DEFAULT_VOICE_EN);
-
-    if (!text) {
-      return NextResponse.json({ error: "Kein Text" }, { status: 400 });
-    }
-
-    // ── ElevenLabs TTS ──────────────────────────────────────────────────────
-    if (process.env.ELEVENLABS_API_KEY) {
-      try {
-        const resp = await fetch(
-          `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
-          {
-            method: "POST",
-            headers: {
-              "xi-api-key": process.env.ELEVENLABS_API_KEY,
-              "Content-Type": "application/json",
-              Accept: "audio/mpeg",
-            },
-            body: JSON.stringify({
-              text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-            }),
-            signal: AbortSignal.timeout(20000),
-          }
-        );
-
-        if (resp.ok) {
-          const audioBuffer = await resp.arrayBuffer();
-          return new Response(audioBuffer, {
-            headers: {
-              "Content-Type": "audio/mpeg",
-              "Cache-Control": "no-store",
-            },
-          });
-        }
-      } catch (e) {
-        console.warn("[TTS] ElevenLabs fehlgeschlagen, Browser-Fallback:", e);
-      }
-    }
-
-    // ── Browser-TTS-Fallback ─────────────────────────────────────────────────
+    const result = await synthesizeAvatarSpeech(input, { signal: request.signal });
+    if (input.format === "visemes") return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+    return new Response(Uint8Array.from(Buffer.from(result.audioBase64, "base64")), {
+      headers: { "Content-Type": result.mimeType, "Cache-Control": "no-store", "X-Avatar-Sync": result.sync },
+    });
+  } catch (error) {
+    if (request.signal.aborted || (error instanceof Error && error.name === "AbortError")) return new Response(null, { status: 499 });
+    // Keep text/audio use possible while being explicit that this fallback has no phoneme track.
     return NextResponse.json({
       useBrowserTTS: true,
-      text,
-      language,
-    });
-  } catch (err) {
-    console.error("[Avatar TTS]", err);
-    return NextResponse.json({ error: "Interner Fehler" }, { status: 500 });
+      text: input.text,
+      language: input.language,
+      provider: "browser",
+      sync: "unavailable",
+      visemes: [],
+      notice: "Die lokale Stimme ist derzeit nicht verfügbar. Die Ersatzstimme unterstützt hier keine genaue Lippensteuerung.",
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 }

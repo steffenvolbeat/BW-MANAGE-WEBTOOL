@@ -4,7 +4,7 @@ import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { FONTS, FONT_SIZES, PHOTO_SHAPES, CVData, DEFAULT_CV_DATA, uid } from "./shared";
 import { useCVStorage } from "./useCV";
-import { usePrintScale } from "./usePrintScale";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 
 const DEFAULT_COLORS = { A:"#c084fc", BG:"#1a0a2e", S2:"rgba(255,255,255,0.07)", S3:"rgba(255,255,255,0.1)", SBG:"rgba(255,255,255,0.04)", CT:"#f3e8ff", CB:"#d8b4fe", CM:"#9333ea" };
 const hex2rgba = (hex:string,a:number) => { const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; };
@@ -77,7 +77,6 @@ export default function CV_Glassmorphism() {
   const scale=curSize.scale;
   const photoInputRef=useRef<HTMLInputElement>(null);
   const docRef=useRef<HTMLDivElement>(null);
-  const handlePrint = usePrintScale(docRef, 1202, 0.934, scale);
   const setP=(p:Partial<CVData["personal"]>)=>setData(d=>({...d,personal:{...d.personal,...p}}));
   const updProj=(id:string,p:Partial<typeof data.projects[0]>)=>setData(d=>({...d,projects:d.projects.map(x=>x.id===id?{...x,...p}:x)}));
   const updEdu=(id:string,p:Partial<typeof data.education[0]>)=>setData(d=>({...d,education:d.education.map(x=>x.id===id?{...x,...p}:x)}));
@@ -91,23 +90,13 @@ export default function CV_Glassmorphism() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc, .${PFX}-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc, .${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934; box-shadow:none!important; margin:0!important; background: linear-gradient(to right, #1a0a2e 600px, #231436 600px) !important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-          .${PFX}-sidebar { background:transparent!important; backdrop-filter:none!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap",position:"relative",zIndex:1}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:20,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:editing?"#16a34a":"rgba(192,132,252,0.8)",color:"white",backdropFilter:"blur(8px)"}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={handlePrint} style={{padding:"7px 16px",borderRadius:20,fontSize:13,cursor:"pointer",border:"1px solid rgba(192,132,252,0.4)",backgroundColor:"rgba(255,255,255,0.06)",color:A,display:"flex",alignItems:"center",gap:6,backdropFilter:"blur(8px)"}}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",borderRadius:20,fontSize:13,cursor:"pointer",border:"1px solid rgba(192,132,252,0.4)",backgroundColor:"rgba(255,255,255,0.06)",color:A,display:"flex",alignItems:"center",gap:6,backdropFilter:"blur(8px)"}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?"rgba(192,132,252,0.6)":"rgba(255,255,255,0.15)"}`,backgroundColor:showDesign?"rgba(192,132,252,0.15)":"rgba(255,255,255,0.04)",color:showDesign?A:"#888",backdropFilter:"blur(8px)"}}>
@@ -126,7 +115,7 @@ export default function CV_Glassmorphism() {
         )}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#1a0a2e",boxShadow:"0 0 80px rgba(192,132,252,0.2)",overflow: "visible",fontFamily:fnt,border:"1px solid rgba(192,132,252,0.2)",borderRadius:2,position:"relative",zIndex:1}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#1a0a2e",boxShadow:"0 0 80px rgba(192,132,252,0.2)",overflow: "visible",fontFamily:fnt,border:"1px solid rgba(192,132,252,0.2)",borderRadius:2,position:"relative",zIndex:1}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           <div style={{height:2,background:"linear-gradient(90deg,#818cf8,#c084fc,#e879f9,#c084fc,#818cf8)"}}/>
           {/* Glass header */}

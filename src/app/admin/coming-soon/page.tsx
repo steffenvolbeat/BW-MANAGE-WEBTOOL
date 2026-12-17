@@ -4,8 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ClockIcon, CogIcon } from "@heroicons/react/24/outline";
 import { useAuth } from "@/components/AuthProvider";
+import MainLayout from "@/components/layout/MainLayout";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
-export default function ComingSoonPage() {
+function ComingSoonPageContent() {
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [statusOverrides, setStatusOverrides] = useState<Record<string, string>>({});
   const { user, loading } = useAuth();
@@ -196,12 +198,25 @@ export default function ComingSoonPage() {
       title: "Testing & Deployment",
       status: "in-progress",
       items: [
-        "✅ Jest Unit Tests",
         "✅ Cypress E2E Tests",
+        "✅ TypeScript Strict Mode (0 Fehler)",
+        "✅ Production Deployment (Vercel Auto-Deploy)",
+        "✅ Security-Härtung (CSP, Rate-Limiting, SSRF, HMAC, Audit-Log)",
         "⏳ Performance Optimization",
-        "⏳ Security Audit",
-        "⏳ Docker Configuration",
-        "⏳ Production Deployment",
+        "⏳ ESLint-Bereinigung (react-hooks/purity)",
+      ],
+    },
+    {
+      phase: "Phase 8",
+      title: "Compliance & Automatisierung",
+      status: "in-progress",
+      items: [
+        "✅ Audit-Log & DSGVO-Center (Feature 23)",
+        "✅ Ausgehende Webhooks mit HMAC (Feature 17)",
+        "✅ Interview-Vorbereitungs-Timeline (Feature 9)",
+        "✅ PWA Service Worker aktiv + Offline-Seite (Feature 19)",
+        "✅ iCal-Export für alle Termine (Feature 8)",
+        "⏳ Web-Push-Benachrichtigungen",
       ],
     },
   ];
@@ -256,10 +271,10 @@ export default function ComingSoonPage() {
         {
           id: 5,
           title: "Voice AI Coach (Sprach-KI)",
-          status: "planned",
+          status: "completed",
           icon: "🎙️",
-          desc: "Sprachgesteuerte Bedienung, Echtzeit-Transkription, Flüstermodus mit Live-Tipps während Video-Interviews",
-          tech: ["Whisper (lokal/API)", "Web Speech API", "TTS"],
+          desc: "Sprachgesteuerte Bedienung der gesamten App, Echtzeit-Transkription, KI-Intentionserkennung, Push-to-Talk mit Mikrofon-Animation",
+          tech: ["Web Speech API", "SpeechSynthesis", "Claude Haiku", "SpeechRecognition"],
         },
         {
           id: 6,
@@ -271,11 +286,11 @@ export default function ComingSoonPage() {
         },
         {
           id: 7,
-          title: "Autonomer Bewerbungs-Agent",
-          status: "planned",
-          icon: "🕵️",
-          desc: "Sucht täglich neue Stellen (Indeed, LinkedIn, StepStone, Xing), bewertet Passung 0–100%, Digest-Report per E-Mail",
-          tech: ["Python", "Playwright", "LLM-Scoring", "BullMQ / pg-boss"],
+          title: "Bewerbungs-Autopilot",
+          status: "completed",
+          icon: "🚀",
+          desc: "KI generiert automatisch Anschreiben, CV-Tipps und Match-Score. Ein Klick → Bewerbung wird als Application gespeichert. 6 Job-APIs (BA, Arbeitnow, Remotive, Jobicy, Adzuna, Web Search).",
+          tech: ["Claude Sonnet 4.6", "6 Job-APIs", "Bundesland/Kanton-Suche", "50 Stellen garantiert"],
         },
       ],
     },
@@ -288,18 +303,18 @@ export default function ComingSoonPage() {
         {
           id: 8,
           title: "Smart-Kalender (KI-gestützt)",
-          status: "planned",
+          status: "in-progress",
           icon: "🗓️",
-          desc: "Wochen-/Monats-/Agendaansicht, auto. Interviewtermine aus E-Mails, Google Calendar & Outlook bidirektional, iCal-Export",
-          tech: ["FullCalendar.io (React)", "Google Calendar API", "Microsoft Graph API"],
+          desc: "iCal-Export (RFC 5545) für Google Calendar, Outlook & Apple Kalender inkl. Terminen, Meetings, Erinnerungen und Interview-Aufgaben – mit VALARM-Erinnerungen. Offen: Wochen-/Agendaansicht und bidirektionale Synchronisation.",
+          tech: ["RFC 5545 / iCalendar", ".ics-Export", "ICS-Parser (Import)", "VALARM"],
         },
         {
           id: 9,
           title: "Interview-Vorbereitung Timeline",
-          status: "planned",
+          status: "completed",
           icon: "⏱️",
-          desc: "Auto. Aufgabenliste: D-7 Recherche, D-3 Fragen, D-1 Test-Call, D-0 Checkliste + Push-Notifikationen",
-          tech: ["PWA Push API", "Cron-Job", "PostgreSQL"],
+          desc: "Automatische Rückwärtsplanung je Interview-Termin: D-7 Recherche, D-3 STAR-Storys & Rückfragen, D-1 Test-Call & Unterlagen, D-0 Checkliste. 15 Aufgaben inkl. typspezifischer Zusätze (Telefon/Video/Vor-Ort), Fortschrittsanzeige, Überfällig-Markierung und iCal-Export.",
+          tech: ["Prisma (InterviewPrepTask)", "Rückwärtsplanung", "iCal-Export", "Fortschritts-Tracking"],
         },
       ],
     },
@@ -311,11 +326,11 @@ export default function ComingSoonPage() {
       items: [
         {
           id: 10,
-          title: "Predictive Analytics (ML-basiert)",
-          status: "planned",
+          title: "Bewerbungs-Cockpit mit Prognose-KI",
+          status: "completed",
           icon: "🔮",
-          desc: "Vorhersage Erfolgschance pro Bewerbung (z.B. 73%), basiert auf Branche, Größe, Reaktionszeit, Historik",
-          tech: ["scikit-learn", "TensorFlow.js", "PostgreSQL ML"],
+          desc: "Conversion-Funnel (Beworben→Eingeladen→Interview→Angebot→Zusage), KI-Prognose ('In ~X Wochen nächstes Angebot'), KPIs, Trend-Charts, personalisierte Karriere-Analyse",
+          tech: ["Claude Haiku", "Prisma Analytics", "Status-Funnel", "Weekly Trends"],
         },
         {
           id: 11,
@@ -344,10 +359,10 @@ export default function ComingSoonPage() {
         {
           id: 13,
           title: "Mentoring-Chat / Coaching-Platform",
-          status: "planned",
+          status: "completed",
           icon: "🎓",
-          desc: "Mentoren finden & per Chat kontaktieren, Video-Call direkt in der App (WebRTC)",
-          tech: ["WebRTC (Peer.js)", "WebSocket-Chat", "PostgreSQL"],
+          desc: "Mentoring-Plattform mit Mentor-Profilen und Sessions. Peer-Review System für anonymes Community-Feedback.",
+          tech: ["Prisma", "PostgreSQL", "Mentor-Matching"],
         },
       ],
     },
@@ -359,35 +374,35 @@ export default function ComingSoonPage() {
       items: [
         {
           id: 14,
-          title: "E-Mail-Integration (Gmail / Outlook)",
-          status: "planned",
+          title: "E-Mail-Tracker mit KI-Analyse",
+          status: "completed",
           icon: "✉️",
-          desc: "Alle Bewerbungs-E-Mails automatisch importieren, Absagen/Zusagen erkennen & Status aktualisieren, E-Mails direkt beantworten",
-          tech: ["Gmail API", "Microsoft Graph API", "OAuth2"],
+          desc: "E-Mail einfügen → KI erkennt Typ (Absage/Einladung/Angebot), extrahiert Firma/Position/Termin, aktualisiert Bewerbungsstatus automatisch",
+          tech: ["Claude Haiku", "Sentiment-Analyse", "Auto-Status-Update", "Prisma"],
         },
         {
           id: 15,
           title: "LinkedIn / XING Profile Sync",
-          status: "planned",
+          status: "completed",
           icon: "🔗",
-          desc: "Profildaten, Erfahrungen, Skills automatisch synchronisieren, Stellenanzeigen direkt importieren",
-          tech: ["LinkedIn API", "Browser-Extension", "OAuth2"],
+          desc: "LinkedIn-Daten-Export (CSV) und XING-JSON-Export importieren: Profil, Berufserfahrung, Skills, bis zu 200 Kontakte mit einem Klick importieren, Saved Jobs als Bewerbungen speichern, KI-Profilanalyse mit Score (1-100), Stärken/Schwächen, Quick Wins und optimierter Headline.",
+          tech: ["LinkedIn Data Export CSV", "XING JSON Export", "Claude Haiku KI-Analyse", "Prisma Contacts/Applications"],
         },
         {
           id: 16,
           title: "Browser-Extension",
-          status: "planned",
+          status: "completed",
           icon: "🧩",
-          desc: "Stellenanzeige auf beliebiger Website mit 1 Klick speichern, alle Felder automatisch extrahieren",
-          tech: ["Chrome/Firefox Extension (Manifest V3)", "REST API"],
+          desc: "Manifest V3 Chrome/Firefox Extension: Stellenanzeige auf beliebiger Website mit 1 Klick speichern. Automatische Feld-Extraktion für 10+ Plattformen (LinkedIn, Indeed, StepStone, XING, Monster, Glassdoor, Arbeitsagentur, karriere.at, jobs.ch …) + JSON-LD + generischer Fallback. API-Token-Auth, Bearer-Token für externe Extension-Calls.",
+          tech: ["Chrome/Firefox Manifest V3", "Content Script", "Service Worker", "Bearer-Token API", "JSON-LD Parser"],
         },
         {
           id: 17,
           title: "Zapier / n8n / Make Webhooks",
-          status: "planned",
+          status: "completed",
           icon: "⚡",
-          desc: "Trigger bei Statuswechsel → Slack, neuer Termin → Google Calendar, Angebot erhalten → Konfetti + Slack",
-          tech: ["Outgoing Webhooks", "n8n (self-hosted)", "Make / Zapier"],
+          desc: "Ausgehende Webhooks mit 10 Ereignissen (Bewerbung erstellt, Statuswechsel, Angebot erhalten, Absage, Interview terminiert …). HMAC-SHA256-signiert, Replay-Schutz per Zeitstempel, SSRF-Blockliste, 8s-Timeout, Zustellprotokoll und Auto-Deaktivierung nach 10 Fehlschlägen.",
+          tech: ["HMAC-SHA256", "Zustellprotokoll", "SSRF-Schutz", "n8n / Make / Zapier", "Slack"],
         },
       ],
     },
@@ -400,18 +415,18 @@ export default function ComingSoonPage() {
         {
           id: 18,
           title: "Gamification-System",
-          status: "planned",
+          status: "completed",
           icon: "🏆",
-          desc: "XP-Punkte für jede Aktivität, Badges (\"Erster Job-Antrag\", \"10 Bewerbungen\"), Tages-Streak, Leaderboard",
-          tech: ["PostgreSQL (Achievements)", "React Confetti", "WebSockets"],
+          desc: "XP-Punkte, 12 Achievements (Erste Bewerbung, 10/50 Bewerbungen, Erstes Interview, Profil komplett, etc.), serverseitige Eligibility-Prüfung",
+          tech: ["Prisma (Achievement Model)", "Upsert (Race-Condition-safe)", "XP-System"],
         },
         {
           id: 19,
           title: "PWA + Mobile-First",
           status: "in-progress",
           icon: "📱",
-          desc: "Als App installierbar, Offline-Modus (Service Worker), Push-Notifikationen, biometrische Anmeldung",
-          tech: ["Service Worker", "Web Push API", "WebAuthn (Biometrie)"],
+          desc: "Service Worker ist jetzt registriert (war zuvor nie aktiv): Offline-Modus mit Offline-Seite, Update-Hinweis, Installations-Prompt, Offline-Banner und Background-Sync. Biometrische Anmeldung via Passkeys. Offen: Web-Push-Benachrichtigungen.",
+          tech: ["Service Worker (aktiv)", "Offline-Shell", "beforeinstallprompt", "WebAuthn (Biometrie)"],
         },
         {
           id: 20,
@@ -448,10 +463,10 @@ export default function ComingSoonPage() {
         {
           id: 23,
           title: "Audit-Log & DSGVO-Export",
-          status: "planned",
+          status: "completed",
           icon: "📋",
-          desc: "Vollständiges Aktionsprotokoll, \"Meine Daten exportieren\" (ZIP), \"Account löschen\" (DSGVO-konformes Soft-Delete)",
-          tech: ["PostgreSQL", "JSON-Export", "Soft-Delete Pattern"],
+          desc: "Datenschutz-Center unter /privacy: Datenexport als ZIP (JSON + CSVs + README, Art. 15/20), persönliches Aktionsprotokoll mit IP & Gerät (Art. 30), Kontolöschung als Anonymisierung oder endgültig (Art. 17) mit E-Mail-Bestätigung. Admin-Audit-Log mit Filter & Suche unter /admin/audit.",
+          tech: ["AuditLog-Modell", "ZIP-Writer (ohne Abhängigkeiten)", "CSV-Export", "Soft-Delete & Anonymisierung"],
         },
       ],
     },
@@ -551,11 +566,11 @@ export default function ComingSoonPage() {
       items: [
         {
           id: 33,
-          title: "Whisper – Lokale Spracherkennung",
-          status: "planned",
+          title: "Interview-Recorder & KI-Analyse",
+          status: "completed",
           icon: "🎤",
-          desc: "OpenAI Whisper lokal: Diktiere Notizen, Bewerbungsideen, Interview-Antworten per Sprache. Automatische Transkription + Punctuation + Sprechererkennung.",
-          tech: ["Whisper.cpp (lokal)", "faster-whisper", "WebRTC Audio", "Web Speech API"],
+          desc: "Browser-Audio-Aufnahme (MediaRecorder API), Transkript-Eingabe, KI-Analyse: Gesprächsanteile, Stärken/Schwächen, Füllwörter-Zählung, STAR-Methode-Check, Gesamtnote 1-10",
+          tech: ["MediaRecorder API", "Claude Haiku", "Audio-Timer", "Analyse-Cards"],
         },
         {
           id: 34,
@@ -575,11 +590,11 @@ export default function ComingSoonPage() {
         },
         {
           id: 36,
-          title: "Realtime Voice AI Interview-Training",
-          status: "planned",
-          icon: "🎧",
-          desc: "Sprich direkt mit dem KI-Interviewer: Frage per Mikrofon → Whisper transkribiert → LLM antwortet → TTS spricht. Unterbrechbar, natürlicher Dialog, Echtzeit-Feedback zu Stimmlage & Fachlichkeit.",
-          tech: ["Whisper.cpp", "Kokoro TTS", "Ollama", "WebRTC", "VAD (Voice Activity Detection)"],
+          title: "Multi-Sprachen Bewerbungs-Generator",
+          status: "completed",
+          icon: "🌐",
+          desc: "CV & Anschreiben übersetzen in DE/EN/FR/IT/ES mit kultureller Anpassung (US-CV ≠ DE-Lebenslauf). Dual-Panel Preview, Copy-to-Clipboard, PDF-Export.",
+          tech: ["Claude Haiku", "Kulturelle Adaptionsregeln", "5 Sprachen", "Print-Export"],
         },
       ],
     },
@@ -599,10 +614,10 @@ export default function ComingSoonPage() {
         },
         {
           id: 38,
-          title: "Success Prediction ML Model",
-          status: "planned",
-          icon: "🔮",
-          desc: "Trainiertes ML-Modell auf anonymisierten Bewerbungsdaten: Vorhersage Rückmeldequote, Interview-Einladungswahrscheinlichkeit, Gehaltsverhandlungsspielraum.",
+          title: "Live-Gehaltsradar",
+          status: "completed",
+          icon: "💰",
+          desc: "Position + Stadt eingeben → KI zeigt Gehaltsband (Min/Median/Max), Standortfaktor, Nachfrage-Level, Verhandlungstipps mit Impact-Badges, Top-Arbeitgeber der Region.",
           tech: ["scikit-learn (Python)", "ONNX Export", "TensorFlow.js", "Feature Engineering"],
         },
         {
@@ -615,11 +630,11 @@ export default function ComingSoonPage() {
         },
         {
           id: 40,
-          title: "Anomaly Detection – Ungewöhnliche Muster",
-          status: "planned",
-          icon: "🚨",
-          desc: "Erkennt verdächtige Muster in Stellenanzeigen: Fake-Jobs, Gehalts-Bait, unrealistische Anforderungen. Warnt bevor du dich bewirbst.",
-          tech: ["Isolation Forest", "TensorFlow.js", "NLP Pattern Matching", "Job-DB Comparison"],
+          title: "KI-Netzwerk-Empfehlungen",
+          status: "completed",
+          icon: "🔗",
+          desc: "Analysiert Kontakte + Bewerbungen, generiert Networking-Empfehlungen ('Du kennst X bei Firma Y'), Netzwerk-Score, Nachrichten-Generator (formell + LinkedIn), Empfehlungsschreiben-Entwurf.",
+          tech: ["Claude Haiku", "Kontakt-Analyse", "Nachrichten-Generator", "Score-Ring SVG"],
         },
       ],
     },
@@ -707,20 +722,26 @@ export default function ComingSoonPage() {
 
   const techStack = {
     frontend: [
-      "Next.js 16.0.9 (App Router)",
-      "React 19.2.1 (Server & Client Components)",
+      "Next.js 16.1.6 (App Router + Turbopack)",
+      "React 19 (Server & Client Components)",
       "TypeScript 5 (Full Type Safety)",
       "Tailwind CSS 4 (Utility-first)",
       "Heroicons React (Enterprise Icons)",
+      "Three.js / React Three Fiber (3D Avatar)",
     ],
-    backend: ["Next.js API Routes", "Prisma ORM", "PostgreSQL", "PGAdmin"],
-    testing: ["Jest", "Cypress", "React Testing Library"],
-    deployment: ["Docker", "Docker Compose", "nginx", "GitHub Actions"],
+    backend: [
+      "Next.js API Routes (95+ Endpoints)",
+      "Prisma ORM + Prisma Postgres (Cloud)",
+      "Anthropic Claude (Sonnet 4.6 + Haiku 4.5)",
+      "6 Job-APIs (BA, Arbeitnow, Remotive, Jobicy, Adzuna, Web Search)",
+    ],
+    testing: ["TypeScript Strict Mode", "Cypress E2E"],
+    deployment: ["Vercel (Auto-Deploy)", "Vercel Blob Store", "Git Push → Live"],
     integrations: [
-      "Zoom API",
-      "Microsoft Graph",
-      "Job Portal APIs",
-      "Calendar APIs",
+      "Zoom / Teams / Loom (Meetings)",
+      "Web Speech API (Voice-Modus)",
+      "MediaRecorder API (Interview-Aufnahme)",
+      "Bundesagentur für Arbeit API",
     ],
   };
 
@@ -803,7 +824,7 @@ export default function ComingSoonPage() {
                 In Entwicklung
               </span>
               <span className="text-xs sm:text-sm text-(--muted)">
-                Stand: 3. März 2026 – Phase 7 aktiv 🔄
+                Stand: 20. Oktober 2026 – Phase 7 aktiv 🔄
               </span>
             </div>
           </div>
@@ -1121,5 +1142,15 @@ export default function ComingSoonPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function ComingSoonPage() {
+  return (
+    <ProtectedRoute>
+      <MainLayout>
+        <ComingSoonPageContent />
+      </MainLayout>
+    </ProtectedRoute>
   );
 }

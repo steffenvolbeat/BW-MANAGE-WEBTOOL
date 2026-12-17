@@ -1,0 +1,113 @@
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:5001
+- Network:       http://192.168.0.35:5001
+- Environments: .env.local, .env
+✓ Ready in 430ms
+Warning: Custom Cache-Control headers detected for the following routes:
+  - /_next/static/chunks/:path*
+
+Setting a custom Cache-Control header can break Next.js development behavior.
+
+ GET / 307 in 941ms (next.js: 424ms, proxy.ts: 164ms, application-code: 353ms)
+ GET /dashboard 200 in 125ms (next.js: 20ms, proxy.ts: 5ms, application-code: 100ms)
+(node:13709) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /api/auth/me 200 in 1087ms (next.js: 352ms, proxy.ts: 65ms, application-code: 669ms)
+ GET /api/analytics?userId=cmwknhs08000l67l9oh4v1cws 200 in 366ms (next.js: 45ms, proxy.ts: 17ms, application-code: 304ms)
+ GET /ai/avatar 200 in 110ms (next.js: 77ms, proxy.ts: 4ms, application-code: 28ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+✓ Compiled in 501ms
+✓ Compiled in 314ms
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ POST /api/ai/avatar/chat 200 in 961ms (next.js: 205ms, proxy.ts: 19ms, application-code: 737ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ POST /api/ai/avatar/tts 200 in 94ms (next.js: 53ms, proxy.ts: 5ms, application-code: 35ms)
+ POST /api/ai/avatar/chat 200 in 483ms (next.js: 3ms, proxy.ts: 4ms, application-code: 476ms)
+ POST /api/ai/avatar/tts 200 in 37ms (next.js: 5ms, proxy.ts: 3ms, application-code: 28ms)
+ POST /api/ai/avatar/chat 200 in 374ms (next.js: 1791µs, proxy.ts: 3ms, application-code: 369ms)
+ POST /api/ai/avatar/tts 200 in 28ms (next.js: 3ms, proxy.ts: 5ms, application-code: 21ms)
+ POST /api/ai/avatar/chat 200 in 459ms (next.js: 2ms, proxy.ts: 3ms, application-code: 453ms)
+ POST /api/ai/avatar/tts 200 in 34ms (next.js: 4ms, proxy.ts: 3ms, application-code: 26ms)
+ POST /api/ai/avatar/chat 200 in 330ms (next.js: 1961µs, proxy.ts: 4ms, application-code: 324ms)
+ POST /api/ai/avatar/tts 200 in 36ms (next.js: 6ms, proxy.ts: 3ms, application-code: 27ms)
+ POST /api/ai/avatar/chat 200 in 250ms (next.js: 1969µs, proxy.ts: 4ms, application-code: 244ms)
+ POST /api/ai/avatar/tts 200 in 33ms (next.js: 4ms, proxy.ts: 3ms, application-code: 26ms)
+ POST /api/ai/avatar/chat 200 in 249ms (next.js: 6ms, proxy.ts: 4ms, application-code: 239ms)
+ POST /api/ai/avatar/tts 200 in 30ms (next.js: 1816µs, proxy.ts: 3ms, application-code: 25ms)
+✓ Compiled in 455ms
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] The final argument passed to useEffect changed size between renders. The order and size of this array must remain constant.
+
+Previous: [false, happy, 0, (frames = 1)=>invalidate(get(), frames)]
+Incoming: [false, happy, (frames = 1)=>invalidate(get(), frames)] 
+    at LoadedAvatarModel (src/components/ai/CustomAvatarModel.tsx:131:12)
+    at Set.forEach (<anonymous>)
+  129 |     portrait.meshes.forEach(mesh => { if (mesh instanceof THREE.SkinnedMesh) mesh.skeleto...
+  130 |   }, [portrait]);
+> 131 |   useEffect(() => { invalidate(); }, [isSpeaking, emotion, invalidate]);
+      |            ^
+  132 |
+  133 |   const motion = useRef({ elapsed: 0, nextBlink: 2.8, blinkStart: -1, amplitude: 0 });
+  134 |   const rotations = useMemo(() => ({ parent: new THREE.Quaternion(), delta: new THREE.Qua... (src/components/ai/CustomAvatarModel.tsx:131:12)
+✓ Compiled in 1203ms
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+✓ Compiled in 2.3s
+ GET /ai/avatar 200 in 736ms (next.js: 159ms, proxy.ts: 213ms, application-code: 364ms)
+ GET /ai/avatar 200 in 142ms (next.js: 60ms, proxy.ts: 51ms, application-code: 31ms)
+ GET /ai/avatar 200 in 24ms (next.js: 2ms, proxy.ts: 4ms, application-code: 18ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ GET /ai/avatar 200 in 55ms (next.js: 3ms, proxy.ts: 4ms, application-code: 49ms)
+ GET /ai/avatar 200 in 44ms (next.js: 1826µs, proxy.ts: 3ms, application-code: 39ms)
+ GET /ai/avatar 200 in 25ms (next.js: 1946µs, proxy.ts: 4ms, application-code: 19ms)
+✓ Finished filesystem cache database compaction in 31.8s
+✓ Compiled in 34.2s
+ GET /avatars/ava-real-frames/manifest.json 404 in 342ms (next.js: 149ms, proxy.ts: 3ms, application-code: 191ms)
+ GET /avatars/ava-real-frames/manifest.json 404 in 67ms (next.js: 15ms, proxy.ts: 4ms, application-code: 49ms)
+ GET / 307 in 411ms (next.js: 142ms, proxy.ts: 41ms, application-code: 228ms)
+ GET /dashboard 200 in 168ms (next.js: 42ms, proxy.ts: 4ms, application-code: 123ms)
+ GET /api/auth/me 200 in 528ms (next.js: 103ms, proxy.ts: 2ms, application-code: 423ms)
+ GET /api/analytics?userId=cmwknhs08000l67l9oh4v1cws 200 in 384ms (next.js: 61ms, proxy.ts: 5ms, application-code: 318ms)
+ GET /ai/avatar 200 in 26ms (next.js: 6ms, proxy.ts: 3ms, application-code: 18ms)
+ POST /api/ai/avatar/chat 200 in 456ms (next.js: 51ms, proxy.ts: 5ms, application-code: 400ms)
+ POST /api/ai/avatar/tts 200 in 1280ms (next.js: 54ms, proxy.ts: 6ms, application-code: 1220ms)
+ POST /api/ai/avatar/chat 200 in 475ms (next.js: 3ms, proxy.ts: 4ms, application-code: 468ms)
+ POST /api/ai/avatar/tts 200 in 814ms (next.js: 3ms, proxy.ts: 3ms, application-code: 809ms)
+ POST /api/ai/avatar/chat 200 in 205ms (next.js: 3ms, proxy.ts: 4ms, application-code: 198ms)
+ POST /api/ai/avatar/tts 200 in 847ms (next.js: 1919µs, proxy.ts: 5ms, application-code: 840ms)
+ POST /api/ai/avatar/chat 200 in 2.2s (next.js: 2ms, proxy.ts: 7ms, application-code: 2.2s)
+ POST /api/ai/avatar/tts 200 in 774ms (next.js: 2ms, proxy.ts: 3ms, application-code: 769ms)
+ POST /api/ai/avatar/chat 200 in 283ms (next.js: 2ms, proxy.ts: 3ms, application-code: 277ms)
+ POST /api/ai/avatar/tts 200 in 797ms (next.js: 1777µs, proxy.ts: 4ms, application-code: 791ms)
+ POST /api/ai/avatar/chat 200 in 1038ms (next.js: 1881µs, proxy.ts: 4ms, application-code: 1032ms)
+ POST /api/ai/avatar/tts 200 in 778ms (next.js: 1711µs, proxy.ts: 3ms, application-code: 772ms)
+ POST /api/ai/avatar/chat 200 in 247ms (next.js: 2ms, proxy.ts: 3ms, application-code: 241ms)
+ POST /api/ai/avatar/tts 200 in 795ms (next.js: 2ms, proxy.ts: 3ms, application-code: 790ms)
+ POST /api/ai/avatar/chat 200 in 337ms (next.js: 2ms, proxy.ts: 3ms, application-code: 332ms)
+ POST /api/ai/avatar/tts 200 in 796ms (next.js: 1843µs, proxy.ts: 4ms, application-code: 790ms)
+ POST /api/ai/avatar/chat 200 in 731ms (next.js: 3ms, proxy.ts: 3ms, application-code: 725ms)
+ POST /api/ai/avatar/tts 200 in 868ms (next.js: 2ms, proxy.ts: 4ms, application-code: 862ms)
+ POST /api/ai/avatar/chat 200 in 514ms (next.js: 1931µs, proxy.ts: 3ms, application-code: 509ms)
+ POST /api/ai/avatar/tts 200 in 818ms (next.js: 1851µs, proxy.ts: 5ms, application-code: 812ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ POST /api/ai/avatar/chat 200 in 444ms (next.js: 1698µs, proxy.ts: 5ms, application-code: 437ms)
+ POST /api/ai/avatar/tts 200 in 814ms (next.js: 1836µs, proxy.ts: 4ms, application-code: 808ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ GET / 307 in 165ms (next.js: 25ms, proxy.ts: 30ms, application-code: 109ms)
+ GET /dashboard 200 in 97ms (next.js: 41ms, proxy.ts: 4ms, application-code: 52ms)
+ GET /api/auth/me 200 in 446ms (next.js: 5ms, proxy.ts: 3ms, application-code: 439ms)
+ GET /api/analytics?userId=cmwknhs08000l67l9oh4v1cws 200 in 311ms (next.js: 3ms, proxy.ts: 4ms, application-code: 304ms)
+ GET /ai/avatar 200 in 24ms (next.js: 5ms, proxy.ts: 3ms, application-code: 16ms)
+ POST /api/ai/avatar/chat 200 in 514ms (next.js: 3ms, proxy.ts: 3ms, application-code: 508ms)
+ POST /api/ai/avatar/tts 200 in 1114ms (next.js: 5ms, proxy.ts: 3ms, application-code: 1106ms)
+[?25h

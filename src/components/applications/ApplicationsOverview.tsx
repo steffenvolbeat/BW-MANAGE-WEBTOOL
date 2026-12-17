@@ -216,7 +216,7 @@ export default function ApplicationsOverview() {
     }
   };
 
-  const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
+  const statusConfig: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
     SAVED: { label: "Gespeichert", color: "bg-gray-100 text-gray-600", icon: ClockIcon },
     APPLIED: { label: "Beworben", color: "bg-blue-100 text-blue-800", icon: ClockIcon },
     INITIATIVE: { label: "Initiativbewerbung", color: "bg-teal-100 text-teal-800", icon: GlobeEuropeAfricaIcon },

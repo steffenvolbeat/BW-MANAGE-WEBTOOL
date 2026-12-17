@@ -1,0 +1,4 @@
+# Isolated local runtime only. No network services or API keys are used at inference.
+piper-tts[alignment]==1.8.0
+onnx==1.23.2
+onnxruntime==1.32.0

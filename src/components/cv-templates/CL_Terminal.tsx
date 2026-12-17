@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Terminal (CLI / Kommandozeilen Stil) ──────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -42,16 +43,6 @@ export default function CL_Terminal() {
         .clt-doc, .clt-doc * { font-family: 'Courier New', Courier, monospace !important; }
         .clt-cursor::after { content: '_'; animation: blink 1s step-end infinite; }
         @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
-        @media print {
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clt-doc,.clt-doc *{visibility:visible!important;}
-          .clt-doc{position:absolute!important;top:0!important;left:0!important;width:210mm!important;box-shadow:none!important;margin:0!important;}
-          .clt-zoom{zoom:1!important;width:100%!important;}
-          .clt-ctrl{display:none!important;}
-          .clt-cursor::after{display:none!important;}
-        }
       `}</style>
 
       {/* Controls */}
@@ -59,7 +50,7 @@ export default function CL_Terminal() {
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontFamily:"monospace",cursor:"pointer",border:`1px solid ${A}`,backgroundColor:editing?"#16a34a":hex2rgba(A,0.12),color:editing?"white":A,display:"flex",alignItems:"center",gap:6}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}$ {editing?"exit edit":"vim"}
         </button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontFamily:"monospace",cursor:"pointer",border:"1px solid #555",backgroundColor:"transparent",color:"#aaa",display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontFamily:"monospace",cursor:"pointer",border:"1px solid #555",backgroundColor:"transparent",color:"#aaa",display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>$ print
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:0,fontSize:13,fontFamily:"monospace",cursor:"pointer",border:`1px solid ${showDesign?A:"#555"}`,backgroundColor:"transparent",color:showDesign?A:"#aaa"}}>$ theme</button>
@@ -90,7 +81,7 @@ export default function CL_Terminal() {
       </div>
 
       {/* Document */}
-      <div className="clt-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 40px ${hex2rgba(A,0.15)}`,position:"relative",overflow:"hidden",border:`1px solid ${A}22`}}>
+      <div data-print-document data-print-title="Anschreiben" className="clt-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 40px ${hex2rgba(A,0.15)}`,position:"relative",overflow:"hidden",border:`1px solid ${A}22`}}>
         {/* Scanlines overlay */}
         <div style={{position:"absolute",inset:0,backgroundImage:scanlines,pointerEvents:"none",zIndex:10,opacity:0.35}}/>
 

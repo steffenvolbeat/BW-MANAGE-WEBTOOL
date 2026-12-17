@@ -21,7 +21,14 @@ export async function getCurrentUser(): Promise<AppUser> {
     select: { id: true, email: true, name: true, role: true, avatarUrl: true, status: true },
   });
 
-  if (!u || u.status === "INACTIVE" || u.status === "SUSPENDED") {
+  // DELETED: Konto wurde nach DSGVO Art. 17 gelöscht/anonymisiert – ein noch
+  // gültiges Session-Cookie darf danach keinen Zugriff mehr gewähren.
+  if (
+    !u ||
+    u.status === "INACTIVE" ||
+    u.status === "SUSPENDED" ||
+    u.status === "DELETED"
+  ) {
     throw new Error("UNAUTHORIZED");
   }
 

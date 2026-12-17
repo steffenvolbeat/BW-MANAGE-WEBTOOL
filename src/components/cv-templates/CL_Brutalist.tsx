@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Brutalist (Bold, Raw, High-Impact) ────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -36,23 +37,14 @@ export default function CL_Brutalist(){
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc,.${PFX}-doc * { font-family:${fnt}!important; }
-        @media print {
-          @page { size:A4 portrait; margin:0; }
-          *,*::before,*::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc,.${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934!important; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`3px solid ${A}`,background:editing?A:"transparent",color:editing?"#000":A,fontWeight:800,display:"flex",alignItems:"center",gap:6}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"FERTIG":"BEARBEITEN"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"3px solid #555",background:"transparent",color:"#aaa",fontWeight:700,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>DRUCKEN</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"3px solid #555",background:"transparent",color:"#aaa",fontWeight:700,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>DRUCKEN</button>
         <button onClick={()=>{setData(JSON.parse(JSON.stringify(DEFAULT_CL_DATA)));setClrs(DEFAULT_COLORS);}} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"3px solid #333",background:"transparent",color:"#666",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:14,height:14}}/>RESET</button>
       </div>
 
-      <div className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,overflow:"visible"}}>
+      <div data-print-document data-print-title="Anschreiben" className={`${PFX}-doc`} style={{width:850,minHeight:1202,margin:"0 auto",backgroundColor:BG,overflow:"visible"}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Brutal yellow top bar */}
           <div style={{height:12,background:A}}/>

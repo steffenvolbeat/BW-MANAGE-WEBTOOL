@@ -4,7 +4,7 @@ import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { FONTS, FONT_SIZES, PHOTO_SHAPES, CVData, DEFAULT_CV_DATA, uid } from "./shared";
 import { useCVStorage } from "./useCV";
-import { usePrintScale } from "./usePrintScale";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 
 const DEFAULT_COLORS = { A:"#f900ff", BG:"#080015", S2:"#0d001f", S3:"#120026", SBG:"#060010", CT:"#ffffff", CB:"#00ffe7", CM:"#b800ff" };
 const hex2rgba = (hex:string,a:number) => { const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; };
@@ -78,7 +78,6 @@ export default function CV_Cyberpunk() {
   const scale=curSize.scale;
   const photoInputRef=useRef<HTMLInputElement>(null);
   const docRef=useRef<HTMLDivElement>(null);
-  const handlePrint = usePrintScale(docRef, 1202, 0.934, scale);
   const setP=(p:Partial<CVData["personal"]>)=>setData(d=>({...d,personal:{...d.personal,...p}}));
   const updProj=(id:string,p:Partial<typeof data.projects[0]>)=>setData(d=>({...d,projects:d.projects.map(x=>x.id===id?{...x,...p}:x)}));
   const updEdu=(id:string,p:Partial<typeof data.education[0]>)=>setData(d=>({...d,education:d.education.map(x=>x.id===id?{...x,...p}:x)}));
@@ -90,23 +89,13 @@ export default function CV_Cyberpunk() {
       <style>{`
         .${PFX}-doc, .${PFX}-doc * { font-family: 'Courier New', monospace !important; }
         .${PFX}-scanlines { background: repeating-linear-gradient(0deg, rgba(0,255,231,0.015) 0px, rgba(0,255,231,0.015) 1px, transparent 1px, transparent 3px); pointer-events: none; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc, .${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934; box-shadow:none!important; margin:0!important; background: linear-gradient(to right, #080015 600px, #060010 600px) !important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-          .${PFX}-sidebar { background:transparent!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:2,fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":"#f900ff"}`,backgroundColor:editing?"#16a34a":"rgba(249,0,255,0.15)",color:editing?"white":"#f900ff",textShadow:editing?"none":"0 0 8px rgba(249,0,255,0.8)",fontFamily:"'Courier New',monospace"}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"DONE":"EDIT"}
         </button>
-        <button onClick={handlePrint} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:"1px solid rgba(0,255,231,0.6)",backgroundColor:"rgba(0,255,231,0.07)",color:"#00ffe7",display:"flex",alignItems:"center",gap:6,fontFamily:"'Courier New',monospace",textShadow:"0 0 8px rgba(0,255,231,0.6)"}}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:"1px solid rgba(0,255,231,0.6)",backgroundColor:"rgba(0,255,231,0.07)",color:"#00ffe7",display:"flex",alignItems:"center",gap:6,fontFamily:"'Courier New',monospace",textShadow:"0 0 8px rgba(0,255,231,0.6)"}}>
           <PrinterIcon style={{width:16,height:16}}/>PRINT
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:2,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?"rgba(249,0,255,0.6)":"rgba(255,255,255,0.1)"}`,backgroundColor:showDesign?"rgba(249,0,255,0.1)":"transparent",color:showDesign?"#f900ff":"#555",fontFamily:"'Courier New',monospace"}}>
@@ -125,7 +114,7 @@ export default function CV_Cyberpunk() {
         )}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#080015",boxShadow:"0 0 40px rgba(249,0,255,0.3), 0 0 80px rgba(0,255,231,0.1), inset 0 0 40px rgba(249,0,255,0.03)",overflow: "visible",fontFamily:fnt,border:"1px solid rgba(249,0,255,0.3)",position:"relative"}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:"#080015",boxShadow:"0 0 40px rgba(249,0,255,0.3), 0 0 80px rgba(0,255,231,0.1), inset 0 0 40px rgba(249,0,255,0.03)",overflow: "visible",fontFamily:fnt,border:"1px solid rgba(249,0,255,0.3)",position:"relative"}}>
         <div className={`${PFX}-scanlines`} style={{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:1,pointerEvents:"none"}}/>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale,position:"relative",zIndex:2}}>
           <div style={{height:2,background:"linear-gradient(90deg,#f900ff,#00ffe7,#f900ff)"}}/>

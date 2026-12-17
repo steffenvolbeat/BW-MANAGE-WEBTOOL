@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Zen (Japanischer Minimalismus) ────────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -37,19 +38,10 @@ export default function CL_Zen() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap')`:""}
         .clzen-doc,.clzen-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clzen-doc,.clzen-doc *{visibility:visible!important;}
-          .clzen-doc{position:absolute!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:visible!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .clzen-zoom{zoom:1!important;width:100%!important;}
-          .clzen-ctrl{display:none!important;}
-        }
       `}</style>
       <div className="clzen-ctrl" style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,borderRadius:4,backgroundColor:editing?"#16a34a":"transparent",color:editing?"white":A,display:"flex",alignItems:"center",gap:6}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${CT}`,borderRadius:4,backgroundColor:"transparent",color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${CT}`,borderRadius:4,backgroundColor:"transparent",color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#ccc"}`,borderRadius:4,backgroundColor:"transparent",color:showDesign?A:"#555"}}>🎨 Design</button>
         <button onClick={doReset} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"1px solid #ccc",borderRadius:4,backgroundColor:"transparent",color:"#555",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:"white",border:"1px solid #ddd",borderRadius:6,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -58,7 +50,7 @@ export default function CL_Zen() {
           <div><div style={{fontSize:10,fontWeight:700,color:"#bbb",marginBottom:7,textTransform:"uppercase",letterSpacing:"0.1em"}}>Farben</div><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>{([{k:"A" as const,l:"Rot"},{k:"BG" as const,l:"BG"},{k:"HD" as const,l:"Header"},{k:"S2" as const,l:"Panel"},{k:"CT" as const,l:"Titel"},{k:"CB" as const,l:"Text"},{k:"CM" as const,l:"Meta"}]).map(({k,l})=>(<label key={k} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,cursor:"pointer"}}><input type="color" value={clrs[k]} onChange={e=>setClrs(c=>({...c,[k]:e.target.value}))} style={{width:32,height:32,padding:2,borderRadius:4,border:"1px solid #ddd",cursor:"pointer",background:"none"}}/><span style={{fontSize:9,color:"#bbb"}}>{l}</span></label>))}<button onClick={()=>setClrs(DEFAULT_COLORS)} style={{padding:"4px 10px",fontSize:11,border:"1px solid #ddd",background:"transparent",color:"#aaa",cursor:"pointer",alignSelf:"center"}}>↺</button></div></div>
         </div>)}
       </div>
-      <div className="clzen-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 2px 16px rgba(0,0,0,0.07)",fontFamily:fnt,overflow:"hidden"}}>
+      <div data-print-document data-print-title="Anschreiben" className="clzen-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 2px 16px rgba(0,0,0,0.07)",fontFamily:fnt,overflow:"hidden"}}>
         <div className="clzen-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Red accent bar, thin */}
           <div style={{height:3,backgroundColor:A}}/>

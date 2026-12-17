@@ -3,13 +3,20 @@ import type { NextRequest } from "next/server";
 import { verifyToken, COOKIE_NAME } from "@/lib/auth/jwt";
 
 function buildCsp(isDev: boolean): string {
+  // 'wasm-unsafe-eval' ist für die ONNX-Runtime (Feature 43) zwingend –
+  // ohne sie kann der Browser die WebAssembly-Module nicht kompilieren.
+  // In Dev deckt 'unsafe-eval' das bereits mit ab.
   const scriptSrc = isDev
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:"
-    : "script-src 'self' 'unsafe-inline' https://vercel.live";
+    : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://vercel.live";
+
+  // Feature 43: Transformers.js lädt Modellgewichte vom Hugging-Face-Hub.
+  // Die Bibliothek selbst und die WASM-Binaries kommen aus /vendor (same-origin).
+  const hfHosts = "https://huggingface.co https://*.huggingface.co https://*.hf.co";
 
   const connectSrc = isDev
-    ? "connect-src 'self' ws://localhost:* ws://127.0.0.1:* https://raw.githack.com https://market-assets.fra1.cdn.digitaloceanspaces.com https://*.readyplayer.me"
-    : "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com";
+    ? `connect-src 'self' blob: ws://localhost:* ws://127.0.0.1:* ${hfHosts} https://raw.githack.com https://market-assets.fra1.cdn.digitaloceanspaces.com https://*.readyplayer.me`
+    : `connect-src 'self' blob: ${hfHosts} https://vercel.live wss://ws-us3.pusher.com`;
 
   const parts = [
     "default-src 'self'",
@@ -19,7 +26,9 @@ function buildCsp(isDev: boolean): string {
     "font-src 'self' data: https://vercel.live https://fonts.gstatic.com",
     connectSrc,
     "media-src 'self' blob:",
-    ...(isDev ? ["frame-src https://*.readyplayer.me"] : ["frame-src https://vercel.live"]),
+    // Feature 43: Module-Worker für On-Device-Inferenz
+    "worker-src 'self' blob:",
+    ...(isDev ? ["frame-src 'self' https://*.readyplayer.me"] : ["frame-src 'self' https://vercel.live"]),
     "frame-ancestors 'none'",
     "form-action 'self'",
     "object-src 'none'",
@@ -52,6 +61,10 @@ function isAsset(pathname: string): boolean {
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/uploads") ||
     pathname.startsWith("/workers") ||
+    pathname.startsWith("/avatars/") ||
+    // Feature 43: Transformers.js-Bibliothek + WASM-Binaries
+    pathname.startsWith("/vendor/") ||
+    pathname.endsWith(".wasm") ||
     pathname.startsWith("/icons/") ||
     pathname.startsWith("/screenshots/") ||
     pathname === "/manifest.json" ||
@@ -120,8 +133,15 @@ function addSecurityHeaders(res: NextResponse, pathname: string): NextResponse {
   const cameraPolicy = pathname.startsWith("/ai/video-coach")
     ? "camera=(self)"
     : "camera=()";
+  // Mikrofon nur dort erlauben, wo es fachlich gebraucht wird. Zuvor war es
+  // global gesperrt – damit konnten Voice-Modus, Interview-Recorder und der
+  // 3D-Avatar keine Spracheingabe entgegennehmen.
+  const micPages = ["/voice", "/interview-recorder", "/ai/avatar", "/ai/video-coach", "/ai/interview-simulator"];
+  const microphonePolicy = micPages.some((p) => pathname.startsWith(p))
+    ? "microphone=(self)"
+    : "microphone=()";
   res.headers.set("Content-Security-Policy", buildCsp(isDev));
-  res.headers.set("Permissions-Policy", `geolocation=(), microphone=(), ${cameraPolicy}, payment=()`);
+  res.headers.set("Permissions-Policy", `geolocation=(), ${microphonePolicy}, ${cameraPolicy}, payment=()`);
   res.headers.set("Referrer-Policy", "no-referrer");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");

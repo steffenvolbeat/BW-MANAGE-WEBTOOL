@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Titanium (Dunkles Metall, Industriell) ────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -37,19 +38,10 @@ export default function CL_Titanium() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap')`:""}
         .cltti-doc,.cltti-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .cltti-doc,.cltti-doc *{visibility:visible!important;}
-          .cltti-doc{position:absolute!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:visible!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .cltti-zoom{zoom:1!important;width:100%!important;}
-          .cltti-ctrl{display:none!important;}
-        }
       `}</style>
       <div className="cltti-ctrl" style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:`1px solid ${editing?"#16a34a":A}`,borderRadius:3,backgroundColor:editing?"#16a34a":hex2rgba(A,0.15),color:editing?"white":A,display:"flex",alignItems:"center",gap:6}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${A}`,borderRadius:3,backgroundColor:hex2rgba(A,0.1),color:A,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${A}`,borderRadius:3,backgroundColor:hex2rgba(A,0.1),color:A,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:CM}`,borderRadius:3,backgroundColor:"transparent",color:showDesign?A:CM}}>🎨 Design</button>
         <button onClick={doReset} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`1px solid ${CM}`,borderRadius:3,backgroundColor:"transparent",color:CM,display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:S2,border:`1px solid ${hex2rgba(A,0.25)}`,borderRadius:4,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -58,7 +50,7 @@ export default function CL_Titanium() {
           <div><div style={{fontSize:10,fontWeight:700,color:CM,marginBottom:7,textTransform:"uppercase",letterSpacing:"0.1em"}}>Farben</div><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>{([{k:"A" as const,l:"Metall"},{k:"BG" as const,l:"BG"},{k:"HD" as const,l:"Header"},{k:"S2" as const,l:"Panel"},{k:"CT" as const,l:"HText"},{k:"CB" as const,l:"Text"},{k:"CM" as const,l:"Meta"}]).map(({k,l})=>(<label key={k} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,cursor:"pointer"}}><input type="color" value={clrs[k]} onChange={e=>setClrs(c=>({...c,[k]:e.target.value}))} style={{width:32,height:32,padding:2,border:`1px solid ${hex2rgba(A,0.3)}`,cursor:"pointer",background:"none"}}/><span style={{fontSize:9,color:CM}}>{l}</span></label>))}<button onClick={()=>setClrs(DEFAULT_COLORS)} style={{padding:"4px 10px",fontSize:11,border:`1px solid ${hex2rgba(A,0.3)}`,background:"transparent",color:CM,cursor:"pointer",alignSelf:"center"}}>↺</button></div></div>
         </div>)}
       </div>
-      <div className="cltti-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 4px 40px rgba(0,0,0,0.5)`,fontFamily:fnt,overflow:"hidden",border:`1px solid ${hex2rgba(A,0.1)}`}}>
+      <div data-print-document data-print-title="Anschreiben" className="cltti-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 4px 40px rgba(0,0,0,0.5)`,fontFamily:fnt,overflow:"hidden",border:`1px solid ${hex2rgba(A,0.1)}`}}>
         <div className="cltti-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           <div style={{height:3,background:`linear-gradient(90deg,${A},${hex2rgba(A,0.3)},${A})`}}/>
           <div style={{backgroundColor:HD,padding:"40px 58px 28px",borderBottom:`1px solid ${hex2rgba(A,0.15)}`}}>

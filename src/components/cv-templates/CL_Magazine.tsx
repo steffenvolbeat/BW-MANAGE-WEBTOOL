@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Magazine (Redaktionelles Layout) ──────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -40,15 +41,6 @@ export default function CL_Magazine() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap')`:""};
         .clmag-doc, .clmag-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clmag-doc,.clmag-doc *{visibility:visible!important;}
-          .clmag-doc{position:absolute!important;top:0!important;left:0!important;width:210mm!important;box-shadow:none!important;margin:0!important;}
-          .clmag-zoom{zoom:1!important;width:100%!important;}
-          .clmag-ctrl{display:none!important;}
-        }
       `}</style>
 
       {/* Controls */}
@@ -56,7 +48,7 @@ export default function CL_Magazine() {
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:editing?"#16a34a":A,color:"white",display:"flex",alignItems:"center",gap:6}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:4,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:4,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#999"}`,backgroundColor:"transparent",color:showDesign?A:"#555"}}>🎨 Design</button>
@@ -87,7 +79,7 @@ export default function CL_Magazine() {
       </div>
 
       {/* Document */}
-      <div className="clmag-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 4px 32px rgba(0,0,0,0.2)",overflow:"hidden"}}>
+      <div data-print-document data-print-title="Anschreiben" className="clmag-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 4px 32px rgba(0,0,0,0.2)",overflow:"hidden"}}>
         <div className="clmag-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Masthead bar */}
           <div style={{backgroundColor:HD,padding:"0 48px"}}>

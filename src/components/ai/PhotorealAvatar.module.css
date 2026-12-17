@@ -1,0 +1,4 @@
+.portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+@container (max-height: 540px) {
+  .portrait { object-fit: contain; object-position: 50% 0; }
+}

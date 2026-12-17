@@ -1,0 +1,597 @@
+{
+  "retrieved": "2026-11-18",
+  "attribution": "Ember, Nova and Kai by VTubeMe (https://vtubeme.com), licensed CC BY 4.0. Modified for BW Manage; see LICENSE.md.",
+  "toolVersions": {
+    "sharp": "0.32.6",
+    "meshoptimizer": "1.0.1"
+  },
+  "rebuild": "node scripts/avatars/build-assets.cjs /path/to/source-files",
+  "assets": [
+    {
+      "id": "ava",
+      "name": "AVA",
+      "originalName": "ember",
+      "creator": "VTubeMe",
+      "sourcePage": "https://vtubeme.com/free-vrm-avatars/ember",
+      "sourceGlb": "https://vtubeme.com/media/free/ember/model.glb",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceBytes": 5095580,
+      "sourceSha256": "fef8cae25a28770cb614b4e0d23faad24b0369c67249542d8ab0564c6eb8e3ad",
+      "file": "ava.glb",
+      "bytes": 3958832,
+      "sha256": "7ec0078adf196e2f851e9023b32a4122cd16a7ddabaeda56efe4694f8c609865",
+      "preview": "ava.webp",
+      "previewBytes": 10608,
+      "previewSha256": "51a9ec259c375646e43643e2be0623beb7feeff889b2aad13f1765918e442043",
+      "previewSourceSha256": "e12d422108a7075fca21bcb2a4403741e7108ed63b3e046103c58e243fe60b11",
+      "verifiedAccessors": 191,
+      "textures": [
+        {
+          "image": 0,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 124586,
+          "bytes": 124586,
+          "preservePixels": true
+        },
+        {
+          "image": 1,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 245817,
+          "bytes": 245817,
+          "preservePixels": true
+        },
+        {
+          "image": 2,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 73407,
+          "bytes": 73407,
+          "preservePixels": false
+        },
+        {
+          "image": 3,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 67766,
+          "bytes": 67766,
+          "preservePixels": true
+        },
+        {
+          "image": 4,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 81251,
+          "bytes": 81251,
+          "preservePixels": true
+        },
+        {
+          "image": 5,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 64726,
+          "bytes": 57897,
+          "preservePixels": true
+        },
+        {
+          "image": 6,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 33252,
+          "bytes": 33252,
+          "preservePixels": false
+        },
+        {
+          "image": 7,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 23029,
+          "bytes": 23029,
+          "preservePixels": true
+        },
+        {
+          "image": 8,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 28478,
+          "bytes": 28478,
+          "preservePixels": true
+        },
+        {
+          "image": 9,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 146375,
+          "bytes": 146375,
+          "preservePixels": false
+        },
+        {
+          "image": 10,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 110688,
+          "bytes": 110688,
+          "preservePixels": true
+        },
+        {
+          "image": 11,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 42376,
+          "bytes": 42376,
+          "preservePixels": true
+        },
+        {
+          "image": 12,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 79930,
+          "bytes": 79930,
+          "preservePixels": false
+        },
+        {
+          "image": 13,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 126710,
+          "bytes": 126710,
+          "preservePixels": true
+        },
+        {
+          "image": 14,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 140465,
+          "bytes": 140465,
+          "preservePixels": true
+        },
+        {
+          "image": 15,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 120681,
+          "bytes": 120681,
+          "preservePixels": false
+        },
+        {
+          "image": 16,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 205943,
+          "bytes": 205943,
+          "preservePixels": true
+        },
+        {
+          "image": 17,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 171876,
+          "bytes": 171876,
+          "preservePixels": true
+        },
+        {
+          "image": 18,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 229534,
+          "bytes": 229534,
+          "preservePixels": false
+        },
+        {
+          "image": 19,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 17738,
+          "bytes": 14612,
+          "preservePixels": true
+        },
+        {
+          "image": 20,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 312969,
+          "bytes": 312969,
+          "preservePixels": true
+        },
+        {
+          "image": 21,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 47393,
+          "bytes": 45086,
+          "preservePixels": false
+        }
+      ]
+    },
+    {
+      "id": "noah",
+      "name": "Noah",
+      "originalName": "nova",
+      "creator": "VTubeMe",
+      "sourcePage": "https://vtubeme.com/free-vrm-avatars/nova",
+      "sourceGlb": "https://vtubeme.com/media/free/nova/model.glb",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceBytes": 5467216,
+      "sourceSha256": "c3506d94dc7be7231d110e4fd3447e350162faa358916d4e7af8690a2d0f3714",
+      "file": "noah.glb",
+      "bytes": 4123684,
+      "sha256": "bd2e7addef66f05fee5f31775528366f305eea309aeead5cfd461799da10fd2a",
+      "preview": "noah.webp",
+      "previewBytes": 10362,
+      "previewSha256": "cc59d7c3783b54d146704b7ebdce32a850404fec6ee58a670d8be9f1a2a8e4f7",
+      "previewSourceSha256": "05087c9740fe6bf3cc8a3845ad54e8fecace3b26f87364389925daa2d8e5ad51",
+      "verifiedAccessors": 179,
+      "textures": [
+        {
+          "image": 0,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 75781,
+          "bytes": 75781,
+          "preservePixels": false
+        },
+        {
+          "image": 1,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 83644,
+          "bytes": 83644,
+          "preservePixels": true
+        },
+        {
+          "image": 2,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 207564,
+          "bytes": 207564,
+          "preservePixels": false
+        },
+        {
+          "image": 3,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 64726,
+          "bytes": 57897,
+          "preservePixels": true
+        },
+        {
+          "image": 4,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 30967,
+          "bytes": 30967,
+          "preservePixels": false
+        },
+        {
+          "image": 5,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 28478,
+          "bytes": 28478,
+          "preservePixels": true
+        },
+        {
+          "image": 6,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 24166,
+          "bytes": 24166,
+          "preservePixels": false
+        },
+        {
+          "image": 7,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 144940,
+          "bytes": 144940,
+          "preservePixels": false
+        },
+        {
+          "image": 8,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 42392,
+          "bytes": 42392,
+          "preservePixels": true
+        },
+        {
+          "image": 9,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 179142,
+          "bytes": 179142,
+          "preservePixels": false
+        },
+        {
+          "image": 10,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 79930,
+          "bytes": 79930,
+          "preservePixels": false
+        },
+        {
+          "image": 11,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 148881,
+          "bytes": 148881,
+          "preservePixels": false
+        },
+        {
+          "image": 12,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 140465,
+          "bytes": 140465,
+          "preservePixels": true
+        },
+        {
+          "image": 13,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 269829,
+          "bytes": 269829,
+          "preservePixels": false
+        },
+        {
+          "image": 14,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 13588,
+          "bytes": 7558,
+          "preservePixels": false
+        },
+        {
+          "image": 15,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 371528,
+          "bytes": 371528,
+          "preservePixels": true
+        },
+        {
+          "image": 16,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 182441,
+          "bytes": 170426,
+          "preservePixels": false
+        },
+        {
+          "image": 17,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 112109,
+          "bytes": 112109,
+          "preservePixels": false
+        },
+        {
+          "image": 18,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 230173,
+          "bytes": 230173,
+          "preservePixels": true
+        },
+        {
+          "image": 19,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 127645,
+          "bytes": 127645,
+          "preservePixels": false
+        },
+        {
+          "image": 20,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 125781,
+          "bytes": 125781,
+          "preservePixels": false
+        },
+        {
+          "image": 21,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 262191,
+          "bytes": 262191,
+          "preservePixels": true
+        },
+        {
+          "image": 22,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 182977,
+          "bytes": 182977,
+          "preservePixels": false
+        }
+      ]
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "originalName": "kai",
+      "creator": "VTubeMe",
+      "sourcePage": "https://vtubeme.com/free-vrm-avatars/kai",
+      "sourceGlb": "https://vtubeme.com/media/free/kai/model.glb",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceBytes": 8561432,
+      "sourceSha256": "8ad0af8e5fbe1fe7e9207c612e5c03cde7c144ff35005349d4e512a06ae3dff5",
+      "file": "mira.glb",
+      "bytes": 5639196,
+      "sha256": "dade01d366c1713a629ebd237f10d07b73c343d3a682240298ed027b435ce1cc",
+      "preview": "mira.webp",
+      "previewBytes": 19746,
+      "previewSha256": "8531b655ca4379efb1d2ac82a78e7835f025dbd4777e7493fbb71b25fd5b6f7e",
+      "previewSourceSha256": "e140255e8d5463b189e39d8e2823f031fdbc456fd1078dab12b11fa6a6aa7754",
+      "verifiedAccessors": 185,
+      "textures": [
+        {
+          "image": 0,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 258911,
+          "bytes": 258911,
+          "preservePixels": false
+        },
+        {
+          "image": 1,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 124586,
+          "bytes": 124586,
+          "preservePixels": true
+        },
+        {
+          "image": 2,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 245817,
+          "bytes": 245817,
+          "preservePixels": true
+        },
+        {
+          "image": 3,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 53184,
+          "bytes": 53184,
+          "preservePixels": false
+        },
+        {
+          "image": 4,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 67766,
+          "bytes": 67766,
+          "preservePixels": true
+        },
+        {
+          "image": 5,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 81251,
+          "bytes": 81251,
+          "preservePixels": true
+        },
+        {
+          "image": 6,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 64726,
+          "bytes": 57897,
+          "preservePixels": true
+        },
+        {
+          "image": 7,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 30542,
+          "bytes": 30542,
+          "preservePixels": false
+        },
+        {
+          "image": 8,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 23029,
+          "bytes": 23029,
+          "preservePixels": true
+        },
+        {
+          "image": 9,
+          "width": 512,
+          "height": 512,
+          "sourceBytes": 28478,
+          "bytes": 28478,
+          "preservePixels": true
+        },
+        {
+          "image": 10,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 233468,
+          "bytes": 233468,
+          "preservePixels": false
+        },
+        {
+          "image": 11,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 173882,
+          "bytes": 173882,
+          "preservePixels": true
+        },
+        {
+          "image": 12,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 47849,
+          "bytes": 47849,
+          "preservePixels": true
+        },
+        {
+          "image": 13,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 79930,
+          "bytes": 79930,
+          "preservePixels": false
+        },
+        {
+          "image": 14,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 126710,
+          "bytes": 126710,
+          "preservePixels": true
+        },
+        {
+          "image": 15,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 140465,
+          "bytes": 140465,
+          "preservePixels": true
+        },
+        {
+          "image": 16,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 152680,
+          "bytes": 152680,
+          "preservePixels": true
+        },
+        {
+          "image": 17,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 1527288,
+          "bytes": 922509,
+          "preservePixels": true
+        },
+        {
+          "image": 18,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 188143,
+          "bytes": 188143,
+          "preservePixels": true
+        },
+        {
+          "image": 19,
+          "width": 1024,
+          "height": 1024,
+          "sourceBytes": 133050,
+          "bytes": 133050,
+          "preservePixels": true
+        }
+      ]
+    }
+  ]
+}

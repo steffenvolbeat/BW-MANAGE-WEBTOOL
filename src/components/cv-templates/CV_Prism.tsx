@@ -4,7 +4,7 @@ import { useState, useRef, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { FONTS, FONT_SIZES, PHOTO_SHAPES, CVData, DEFAULT_CV_DATA, uid } from "./shared";
 import { useCVStorage } from "./useCV";
-import { usePrintScale } from "./usePrintScale";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 
 const DEFAULT_COLORS = { A:"#818cf8", BG:"#0f0f1a", S2:"#141428", S3:"#181830", SBG:"#0c0c20", CT:"#e0e7ff", CB:"#c7d2fe", CM:"#6366f1" };
 const RAINBOW = "linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";
@@ -81,7 +81,6 @@ export default function CV_Prism() {
   const scale=curSize.scale;
   const photoInputRef=useRef<HTMLInputElement>(null);
   const docRef=useRef<HTMLDivElement>(null);
-  const handlePrint = usePrintScale(docRef, 1202, 0.934, scale);
   const setP=(p:Partial<CVData["personal"]>)=>setData(d=>({...d,personal:{...d.personal,...p}}));
   const updProj=(id:string,p:Partial<typeof data.projects[0]>)=>setData(d=>({...d,projects:d.projects.map(x=>x.id===id?{...x,...p}:x)}));
   const updEdu=(id:string,p:Partial<typeof data.education[0]>)=>setData(d=>({...d,education:d.education.map(x=>x.id===id?{...x,...p}:x)}));
@@ -93,22 +92,13 @@ export default function CV_Prism() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');`:""}
         .${PFX}-doc, .${PFX}-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          body * { visibility:hidden!important; }
-          .${PFX}-doc, .${PFX}-doc * { visibility:visible!important; }
-          .${PFX}-doc { position:fixed!important; top:0!important; left:0!important; width:850px!important; min-height:1202px!important; overflow:visible!important; zoom:0.934; box-shadow:none!important; margin:0!important; }
-          .${PFX}-zoom { zoom:1!important; width:100%!important; }
-          .${PFX}-ctrl { display:none!important; }
-        }
       `}</style>
 
       <div className={`${PFX}-ctrl`} style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${editing?"#16a34a":A}`,backgroundColor:editing?"#16a34a":hex2rgba(A,0.15),color:editing?"white":A}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={handlePrint} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${A}`,backgroundColor:hex2rgba(A,0.1),color:A,display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${A}`,backgroundColor:hex2rgba(A,0.1),color:A,display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:700,cursor:"pointer",border:`2px solid ${showDesign?A:"rgba(129,140,248,0.2)"}`,backgroundColor:showDesign?hex2rgba(A,0.1):"transparent",color:showDesign?A:"#555"}}>
@@ -127,7 +117,7 @@ export default function CV_Prism() {
         )}
       </div>
 
-      <div ref={docRef} className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px rgba(129,140,248,0.2)`,overflow: "visible",fontFamily:fnt}}>
+      <div ref={docRef} data-print-document data-print-title="Lebenslauf" className={`${PFX}-doc`} style={{width:850, minHeight: 1202,margin:"0 auto",backgroundColor:BG,boxShadow:`0 0 60px rgba(129,140,248,0.2)`,overflow: "visible",fontFamily:fnt}}>
         <div className={`${PFX}-zoom`} style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Rainbow top band */}
           <div style={{height:4,background:RAINBOW}}/>

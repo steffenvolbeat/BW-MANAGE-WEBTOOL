@@ -1,469 +1,215 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { ChevronDownIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import NavigationIcon from "@/components/navigation/NavigationIcon";
 import {
-  HomeIcon,
-  BriefcaseIcon,
-  CalendarIcon,
-  DocumentTextIcon,
-  ChartBarIcon,
-  GlobeAltIcon,
-  VideoCameraIcon,
-  DocumentPlusIcon,
-  ShieldCheckIcon,
-  CpuChipIcon,
-  FolderOpenIcon,
-  BoltIcon,
-  PencilSquareIcon,
-  BellAlertIcon,
-  SparklesIcon,
-  UsersIcon,
-  PresentationChartLineIcon,
-  DocumentMagnifyingGlassIcon,
-  TrophyIcon,
-  FaceSmileIcon,
-  CurrencyEuroIcon,
-  UserGroupIcon,
-  GlobeEuropeAfricaIcon,
-  ClockIcon,
-  VideoCameraIcon as VideoIcon,
-  QrCodeIcon,
-  ArrowTrendingUpIcon,
-  ExclamationTriangleIcon,
-  AcademicCapIcon,
-} from "@heroicons/react/24/outline";
-
-interface NavigationItem {
-  name: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  description: string;
-  badge?: string;
-  restricted?: boolean;
-  adminOnly?: boolean;
-  /** Nur für MANAGER und VERMITTLER sichtbar */
-  observerOnly?: boolean;
-}
+  type NavigationItem,
+  navigationGroups,
+  quickAccessHrefs,
+  getVisibleNavigation,
+  navigationHref,
+  normalizeNavigationSearch as normalizeSearch,
+} from "@/lib/navigation";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose?: () => void;
 }
 
-const navigation: NavigationItem[] = [
-  {
-    name: "Dashboard",
-    href: "/dashboard",
-    icon: HomeIcon,
-    description: "Übersicht und Statistiken",
-  },
-  {
-    name: "Bewerbungen",
-    href: "/applications",
-    icon: BriefcaseIcon,
-    description: "Alle Bewerbungen verwalten",
-  },
-  {
-    name: "Heatmap & Graph",
-    href: "/applications/heatmap",
-    icon: PresentationChartLineIcon,
-    description: "Aktivität, Standorte & Netzwerk-Graph",
-    badge: "NEU",
-  },
-  {
-    name: "Kalender",
-    href: "/calendar",
-    icon: CalendarIcon,
-    description: "Termine und Erinnerungen",
-  },
-  {
-    name: "Dokumente",
-    href: "/documents",
-    icon: DocumentTextIcon,
-    description: "Lebenslauf und Anschreiben",
-  },
-  {
-    name: "Aktivitäten",
-    href: "/activities",
-    icon: ChartBarIcon,
-    description: "Aktivitäten und Übersichten",
-  },
-  {
-    name: "Web-Anbindungen",
-    href: "/integrations/job-portals",
-    icon: GlobeAltIcon,
-    description: "Job-Portal Integrationen",
-  },
-  {
-    name: "Job-Match-KI",
-    href: "/ml/job-match",
-    icon: CpuChipIcon,
-    description: "KI-gestützte Job-Empfehlungen",
-  },
-  {
-    name: "Meetings",
-    href: "/meetings",
-    icon: VideoCameraIcon,
-    description: "Video-Calls und Termine",
-  },
-  {
-    name: "Notizen",
-    href: "/notes",
-    icon: DocumentPlusIcon,
-    description: "Persönliche Notizen",
-  },
-  {
-    name: "JobCoach AI",
-    href: "/ai/jobcoach",
-    icon: SparklesIcon,
-    description: "Persönlicher KI-Bewerbungsassistent",
-    badge: "KI",
-  },
-  {
-    name: "3D Avatar AI",
-    href: "/ai/avatar",
-    icon: CpuChipIcon,
-    description: "Animierter 3D-KI-Avatar & Voice-Coach",
-    badge: "3D",
-  },
-  {
-    name: "CV Scanner",
-    href: "/ai/resume-parser",
-    icon: DocumentMagnifyingGlassIcon,
-    description: "PDF-CV scannen, Skills extrahieren & Gap-Analyse",
-    badge: "KI",
-  },
-  {
-    name: "KI-Interview",
-    href: "/ai/interview-simulator",
-    icon: VideoCameraIcon,
-    description: "Interview-Training mit KI",
-    badge: "NEU",
-  },
-  {
-    name: "Vertrag-Analyse",
-    href: "/legal/contract-analyzer",
-    icon: DocumentTextIcon,
-    description: "KI-Vertragsanalyse (lokal)",
-    badge: "LEGAL",
-  },
-  {
-    name: "Autonomer Agent",
-    href: "/agents",
-    icon: CpuChipIcon,
-    description: "KI-Agent mit Human-in-the-Loop Genehmigung",
-    badge: "AGENT",
-  },
-  {
-    name: "Kanban-Board",
-    href: "/kanban",
-    icon: BriefcaseIcon,
-    description: "Bewerbungen als Kanban-Board",
-  },
-  {
-    name: "Kanban-Automationen",
-    href: "/kanban/automations",
-    icon: BoltIcon,
-    description: "Automatisierungsregeln erstellen",
-    badge: "AUTO",
-  },
-  {
-    name: "Lebenslauf-Template",
-    href: "/lebenslauf",
-    icon: DocumentMagnifyingGlassIcon,
-    description: "Novoresume-Vorlage bearbeiten",
-    badge: "NEU",
-  },
-  {
-    name: "Anschreiben-Studio",
-    href: "/anschreiben",
-    icon: PencilSquareIcon,
-    description: "DIN-5008 & Novoresume-Template",
-    badge: "NEU",
-  },
-  {
-    name: "DCI Classroom",
-    href: "/classroom",
-    icon: AcademicCapIcon,
-    description: "12-Wochen ISP-Bewerbungsprogramm",
-    badge: "NEU",
-  },
-  {
-    name: "Datei-Browser",
-    href: "/files",
-    icon: FolderOpenIcon,
-    description: "Hierarchische Ordnerstruktur",
-  },
-  {
-    name: "Erinnerungen",
-    href: "/reminders",
-    icon: BellAlertIcon,
-    description: "Outbox-Erinnerungen mit Garantie",
-  },
-  {
-    name: "Gamification",
-    href: "/gamification",
-    icon: TrophyIcon,
-    description: "Achievements, XP & Karriere-Level",
-    badge: "NEU",
-  },
-  {
-    name: "Stimmungs-Barometer",
-    href: "/mood",
-    icon: FaceSmileIcon,
-    description: "Burnout-Früherkennung & Mood-Tracker",
-    badge: "NEU",
-  },
-  {
-    name: "Gehalts-Coach",
-    href: "/salary-negotiation",
-    icon: CurrencyEuroIcon,
-    description: "KI-Gehaltsverhandlungs-Strategie",
-    badge: "KI",
-  },
-  {
-    name: "Mentoring",
-    href: "/mentoring",
-    icon: UserGroupIcon,
-    description: "Mentor-Marktplatz & Sessions",
-    badge: "NEU",
-  },
-  {
-    name: "Peer-Review",
-    href: "/peer-reviews",
-    icon: UsersIcon,
-    description: "Anonymes Feedback vom Community",
-    badge: "NEU",
-  },
-  {
-    name: "Portfolio-Generator",
-    href: "/portfolio",
-    icon: GlobeEuropeAfricaIcon,
-    description: "Öffentliche Karriere-Portfolio-Website",
-    badge: "NEU",
-  },
-  {
-    name: "Follow-up Timeline",
-    href: "/follow-ups",
-    icon: ClockIcon,
-    description: "KI-Smart-Nachfass-Erinnerungen",
-    badge: "KI",
-  },
-  {
-    name: "Career Twin",
-    href: "/career/twin",
-    icon: CpuChipIcon,
-    description: "Digitaler KI-Karriere-Zwilling",
-    badge: "KI",
-  },
-  {
-    name: "Video-Coach",
-    href: "/ai/video-coach",
-    icon: VideoIcon,
-    description: "Körpersprache & Interview-Analyse",
-    badge: "KI",
-  },
-  {
-    name: "Visitenkarten-Scanner",
-    href: "/ai/card-scanner",
-    icon: QrCodeIcon,
-    description: "AR-Scan & KI-Kontaktextraktion",
-    badge: "KI",
-  },
-  {
-    name: "Bias-Detektor",
-    href: "/ai/bias-detector",
-    icon: ExclamationTriangleIcon,
-    description: "Bias-Erkennung in Stellenanzeigen",
-    badge: "KI",
-  },
-  {
-    name: "Fraud-Detektor",
-    href: "/ai/fraud-detector",
-    icon: ShieldCheckIcon,
-    description: "Fake-Anzeigen-Erkennung",
-    badge: "KI",
-  },
-  {
-    name: "Absagen-Analyse",
-    href: "/ai/rejection-analysis",
-    icon: ArrowTrendingUpIcon,
-    description: "Predictive Rejection Insights",
-    badge: "KI",
-  },
-  {
-    name: "Anomalie-Detection",
-    href: "/admin/security",
-    icon: ShieldCheckIcon,
-    description: "Insider-Threat Detection",
-    restricted: true,
-    adminOnly: true,
-  },
-  {
-    name: "Meine Teilnehmer",
-    href: "/observer/targets",
-    icon: UsersIcon,
-    description: "Zugewiesene Teilnehmer einsehen",
-    observerOnly: true,
-  },
-  {
-    name: "Benutzerverwaltung",
-    href: "/admin/users",
-    icon: UsersIcon,
-    description: "Rollen & Berechtigungen verwalten",
-    adminOnly: true,
-  },
-  {
-    name: "Lesezugriff verwalten",
-    href: "/admin/view-access",
-    icon: ShieldCheckIcon,
-    description: "MANAGER / VERMITTLER Zugriffsrechte",
-    adminOnly: true,
-  },
-  {
-    name: "Roadmap",
-    href: "/admin/coming-soon",
-    icon: SparklesIcon,
-    description: "Features & Entwicklungs-Roadmap",
-    badge: "NEU",
-    adminOnly: true,
-  },
-];
+const groupedHrefs = new Set([...quickAccessHrefs, ...navigationGroups.flatMap((group) => group.hrefs)]);
+
+function subscribeDesktop(onChange: () => void) {
+  const media = window.matchMedia("(min-width: 768px)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function desktopSnapshot() {
+  return window.matchMedia("(min-width: 768px)").matches;
+}
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user } = useAuth();
-
-  // Da Sidebar nur client-seitig gerendert wird (ssr: false in MainLayout),
-  // ist user immer bereits verfügbar – kein mounted-Trick nötig
-  const isAdmin = user?.role === "ADMIN";
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<{ path: string; groups: Record<string, boolean> }>({ path: pathname, groups: {} });
+  const asideRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isDesktop = useSyncExternalStore(subscribeDesktop, desktopSnapshot, () => true);
   const isReadOnly = user?.role === "MANAGER" || user?.role === "VERMITTLER";
-
-  // viewAs aus der aktuellen URL lesen (damit Sidebar-Links den Kontext behalten)
   const viewAs = searchParams.get("viewAs");
 
-  const isActive = (href: string) => {
-    if (href === "/dashboard") {
-      return pathname === "/" || pathname === "/dashboard";
-    }
-    return pathname?.startsWith(href);
+  const visibleItems = getVisibleNavigation(user?.role, viewAs);
+  // Prefer the most specific route: /kanban/automations must not also mark /kanban.
+  const activeHref = visibleItems
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/dashboard" && pathname === "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const searchTerms = normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+  const searching = searchTerms.length > 0;
+  const matches = (item: NavigationItem, groupName = "") => searchTerms.every((term) =>
+    normalizeSearch(`${item.name} ${item.description} ${groupName}`).includes(term)
+  );
+  const itemsFor = (hrefs: string[]) => hrefs.flatMap((href) => visibleItems.filter((item) => item.href === href));
+  const quickItems = itemsFor(quickAccessHrefs).filter((item) => matches(item, "Schnellzugriff"));
+  const groups = [
+    ...navigationGroups,
+    { id: "other", name: "Weitere Bereiche", hrefs: visibleItems.filter((item) => !groupedHrefs.has(item.href)).map((item) => item.href) },
+  ].map((group) => ({ ...group, items: itemsFor(group.hrefs).filter((item) => matches(item, group.name)) }))
+    .filter((group) => group.items.length > 0);
+  const resultCount = quickItems.length + groups.reduce((count, group) => count + group.items.length, 0);
+
+  useEffect(() => {
+    if (!isOpen || isDesktop) return;
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    searchRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose?.();
+      }
+      if (event.key === "Tab") {
+        const focusable = Array.from(asideRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled])") ?? [])
+          .filter((element) => element.getClientRects().length > 0);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    };
+  }, [isOpen, isDesktop, onClose]);
+
+  const renderLink = (item: NavigationItem) => {
+    const active = item.href === activeHref;
+    const resolvedHref = navigationHref(item, user?.role, viewAs);
+    return (
+      <Link
+        key={item.href}
+        href={resolvedHref}
+        onClick={() => { setQuery(""); onClose?.(); }}
+        aria-current={active ? "page" : undefined}
+        title={item.description}
+        style={{ display: "grid", gridTemplateColumns: "16px minmax(0, 1fr) auto", alignItems: "center", columnGap: 12, minWidth: 0 }}
+        className={`workspace-sidebar-link group min-h-10 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+          active
+            ? "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-100"
+            : "border-transparent text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"
+        }`}
+      >
+        <span className="workspace-sidebar-icon" aria-hidden="true" style={{ display: "block", width: 16, height: 16, minWidth: 16, maxWidth: 16, minHeight: 16, maxHeight: 16, overflow: "hidden", lineHeight: 0 }}>
+          <NavigationIcon icon={item.icon} size={16} className={active ? "text-blue-600 dark:text-blue-300" : "text-gray-400 dark:text-slate-400"} />
+        </span>
+        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+          <span className={`block leading-5 ${active ? "font-semibold" : "font-medium"}`}>{item.name}</span>
+          {(searching || active) && <span className="mt-0.5 block text-xs leading-4 text-(--muted)">{item.description}</span>}
+        </span>
+        {active && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />}
+      </Link>
+    );
   };
 
   return (
     <>
-      {/* Mobile overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-gray-600 bg-opacity-50 dark:bg-black/60 z-40 md:hidden"
-          onClick={onClose}
-        />
+        <button type="button" aria-label="Navigation schließen" tabIndex={-1} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] md:hidden" onClick={onClose} />
       )}
-
-      {/* Sidebar */}
       <aside
-        className={`
-          fixed md:static inset-y-0 left-0 z-50 w-64 bg-(--card) text-foreground shadow-sm border-r border-(--border)
-          transform transition-transform duration-300 ease-in-out
-          ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
-          flex flex-col
-        `}
+        id="app-sidebar"
+        ref={asideRef}
+        aria-label="Bereichsnavigation"
+        inert={!isOpen && !isDesktop}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100vw-2rem)] flex-col border-r border-(--border) bg-(--card) text-foreground shadow-lg transition-transform duration-200 motion-reduce:transition-none md:sticky md:top-16 md:h-[calc(100dvh-4rem)] md:max-w-none md:shrink-0 md:shadow-none ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
-        {/* Sidebar Header */}
-        <div className="shrink-0 px-6 py-4 border-b border-(--border)">
-          <h2 className="text-lg font-semibold">Navigation</h2>
-          <p className="text-sm text-(--muted)">Alle Bereiche im Überblick</p>
+        <div className="shrink-0 border-b border-(--border) px-4 pb-4 pt-5">
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold">Arbeitsbereiche</h2>
+              <p className="mt-0.5 text-xs text-(--muted)">Nach Aufgaben geordnet</p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Navigation schließen" className="flex h-9 w-9 items-center justify-center rounded-lg text-(--muted) hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-500 md:hidden dark:hover:bg-slate-800">
+              <NavigationIcon icon={XMarkIcon} size={18} />
+            </button>
+          </div>
+          <label htmlFor="sidebar-search" className="sr-only">Bereiche nach Name oder Beschreibung suchen</label>
+          <div className="relative">
+            <NavigationIcon icon={MagnifyingGlassIcon} size={16} className="pointer-events-none absolute left-3 top-3 text-(--muted)" />
+            <input
+              ref={searchRef}
+              id="sidebar-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Bereich suchen …"
+              autoComplete="off"
+              className="h-10 w-full rounded-lg border border-(--border) bg-(--surface) pl-9 pr-9 text-sm text-foreground placeholder:text-(--muted) focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {query && (
+              <button type="button" onClick={() => { setQuery(""); searchRef.current?.focus(); }} aria-label="Suche zurücksetzen" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-md text-(--muted) hover:bg-gray-200 dark:hover:bg-slate-700">
+                <NavigationIcon icon={XMarkIcon} size={16} />
+              </button>
+            )}
+          </div>
+          {searching && <p role="status" className="mt-2 text-xs text-(--muted)">{resultCount} {resultCount === 1 ? "Bereich gefunden" : "Bereiche gefunden"}</p>}
         </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-            // Für Observer: normale User-Links nur anzeigen wenn viewAs aktiv,
-            // sonst nur den "Meine Teilnehmer"-Link zeigen
-            const hiddenForObserver =
-              isReadOnly && !item.observerOnly && !viewAs &&
-              item.href !== "/observer/targets";
-            const hidden =
-              (item.adminOnly && !isAdmin) ||
-              (item.observerOnly && !isReadOnly) ||
-              hiddenForObserver;
-
-            const resolvedHref = isReadOnly && viewAs && !item.observerOnly
-              ? `${item.href}?viewAs=${viewAs}`
-              : item.href;
-
-            const linkClass = [
-              hidden ? "hidden" : "",
-              "group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-colors",
-              active
-                ? "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-100 dark:border-blue-800"
-                : "text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white",
-            ]
-              .filter(Boolean)
-              .join(" ");
-
-            const iconClass = [
-              "shrink-0 h-5 w-5 mr-3 transition-colors",
-              active
-                ? "text-blue-500"
-                : "text-gray-400 group-hover:text-gray-500 dark:text-slate-400 dark:group-hover:text-slate-200",
-            ].join(" ");
-
+        <nav aria-label="Hauptnavigation" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-4">
+          {quickItems.length > 0 && (
+            <div>
+              <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-(--muted)">Schnellzugriff</p>
+              <div className="space-y-0.5">{quickItems.map(renderLink)}</div>
+            </div>
+          )}
+          {groups.map((group) => {
+            const containsActive = group.items.some((item) => item.href === activeHref);
+            const overrides = expanded.path === pathname ? expanded.groups : {};
+            const open = searching || (overrides[group.id] ?? containsActive);
             return (
-              <Link
-                key={item.name}
-                href={resolvedHref}
-                onClick={hidden ? undefined : onClose}
-                aria-hidden={hidden || undefined}
-                tabIndex={hidden ? -1 : undefined}
-                className={linkClass}
-              >
-                <Icon className={iconClass} />
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">{item.name}</div>
-                  <div className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 truncate">
-                    {item.description}
-                  </div>
-                </div>
-                {item.badge && (
-                  <span
-                    className={`px-2 py-1 text-xs rounded-full font-medium ${
-                      item.badge === "ZKP"
-                        ? "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300"
-                        : item.badge === "NEU"
-                        ? "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300"
-                        : item.badge === "KI"
-                        ? "bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300"
-                        : item.badge === "LEGAL"
-                        ? "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"
-                        : item.badge === "DSGVO"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300"
-                        : item.badge === "AUTO"
-                        ? "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"
-                        : item.badge === "3D"
-                        ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300"
-                        : item.badge === "AGENT"
-                        ? "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300"
-                        : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-                {active && !item.badge && (
-                  <div className="w-2 h-2 bg-blue-500 rounded-full shrink-0" />
-                )}
-              </Link>
+              <div key={group.id} className="border-t border-(--border) pt-2">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`sidebar-group-${group.id}`}
+                  onClick={() => {
+                    if (!searching) setExpanded({ path: pathname, groups: { ...overrides, [group.id]: !open } });
+                  }}
+                  className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-slate-800 ${containsActive ? "text-blue-700 dark:text-blue-300" : "text-(--muted)"}`}
+                >
+                  <span className="flex-1">{group.name}</span>
+                  <span className="text-[10px] font-normal tabular-nums opacity-70">{group.items.length}</span>
+                  <NavigationIcon icon={ChevronDownIcon} size={14} className={`text-(--muted) transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+                </button>
+                <div id={`sidebar-group-${group.id}`} hidden={!open} className="mt-1 space-y-0.5">{group.items.map(renderLink)}</div>
+              </div>
             );
           })}
+          {resultCount === 0 && (
+            <div className="px-3 py-6 text-center">
+              <p className="text-sm font-medium">Kein Bereich gefunden</p>
+              <p className="mt-2 text-xs leading-5 text-(--muted)">Versuche zum Beispiel „Anschreiben“, „Interview“ oder „Kontakte“.</p>
+              <button type="button" onClick={() => { setQuery(""); searchRef.current?.focus(); }} className="mt-3 text-sm font-medium text-blue-600 underline underline-offset-4 dark:text-blue-300">Alle Bereiche anzeigen</button>
+            </div>
+          )}
         </nav>
-
-        {/* Footer intentionally left minimal */}
-        <div className="shrink-0 p-4 border-t border-gray-200"></div>
+        <div className="shrink-0 border-t border-(--border) px-6 py-3 text-[11px] text-(--muted)">
+          {visibleItems.length} {visibleItems.length === 1 ? "Bereich verfügbar" : "Bereiche verfügbar"}
+          {isReadOnly && viewAs && <span className="ml-2">· Leseansicht</span>}
+        </div>
       </aside>
     </>
   );

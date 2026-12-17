@@ -11,9 +11,14 @@
  * Sicherheit: Kein Caching von Auth/PII-Daten. Sessions werden niemals gecached.
  */
 
-const CACHE_VERSION = "v10";
+const CACHE_VERSION = "v12";
 const STATIC_CACHE = `bw-manage-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `bw-manage-pages-${CACHE_VERSION}`;
+const IS_LOCAL_HOST = self.location.hostname === "localhost" ||
+  self.location.hostname.endsWith(".localhost") ||
+  self.location.hostname === "127.0.0.1" ||
+  self.location.hostname === "[::1]" || self.location.hostname === "::1";
+const isAppCache = (name) => name.startsWith("bw-manage-static-") || name.startsWith("bw-manage-pages-");
 const SYNC_TAG = "bw-manage-sync";
 const IDB_DB = "bw-manage-offline";
 const IDB_STORE = "sync-queue";
@@ -32,6 +37,12 @@ const NEVER_CACHE = [
 // ─── Install ──────────────────────────────────────────────────────────────────
 
 self.addEventListener("install", (event) => {
+  // Turbopack development URLs can remain identical across source changes.
+  // Migrate previously installed workers without creating new local caches.
+  if (IS_LOCAL_HOST) {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
@@ -49,12 +60,22 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== STATIC_CACHE && k !== PAGE_CACHE)
+            .filter((k) => isAppCache(k) && (IS_LOCAL_HOST || (k !== STATIC_CACHE && k !== PAGE_CACHE)))
             .map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
   );
+});
+
+// ─── Message: Update sofort übernehmen ───────────────────────────────────────
+// Wird von PwaProvider ("Jetzt laden") gesendet, wenn ein wartender Worker
+// bereitsteht. Ohne diesen Handler bliebe der Button wirkungslos.
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 // ─── Fetch ────────────────────────────────────────────────────────────────────
@@ -64,10 +85,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
+  // Existing installed localhost PWAs must immediately stop serving old JS/CSS,
+  // even before the development provider unregisters their controller.
+  if (IS_LOCAL_HOST && request.method === "GET") {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
   if (NEVER_CACHE.some((p) => url.pathname.startsWith(p))) return;
 
   // Manifest immer nativ holen – niemals cachen (verhindert Syntax-Fehler durch gecachtes HTML)
-  if (url.pathname === "/manifest.json") return;
+  if (url.pathname === "/manifest.json" || url.pathname === "/sw.js") return;
 
   // Background Sync für /api/sync POST
   if (url.pathname === "/api/sync" && request.method === "POST") {

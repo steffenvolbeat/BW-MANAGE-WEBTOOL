@@ -1,6 +1,7 @@
 "use client";
-import { useState, useCallback, createContext, useContext, useEffect } from "react";
+import { useState, useRef, useCallback, createContext, useContext, useEffect } from "react";
 import { usePersistentCLState } from "@/components/cv-templates/shared";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 import {
   PrinterIcon, PencilSquareIcon, CheckIcon,
   PlusIcon, XMarkIcon, EnvelopeIcon, PhoneIcon,
@@ -132,6 +133,7 @@ function CRow({ icon, value, editing, onChange, onDelete, hidden }: {
 export default function CoverLetterNovoresume({
   initialCompany, initialPosition,
 }: { initialCompany?: string; initialPosition?: string; }) {
+  const docRef = useRef<HTMLDivElement>(null);
   const start = JSON.parse(JSON.stringify(DEFAULT_CL)) as CLData;
   if (initialCompany)  start.recipient.company = initialCompany;
   if (initialPosition) start.subject = `Bewerbung als ${initialPosition}`;
@@ -175,40 +177,6 @@ export default function CoverLetterNovoresume({
       <style>{`
         ${curFont.gf ? `@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap');` : ""}
         .cl-doc, .cl-doc * { font-family: ${fnt} !important; }
-        @media print {
-          @page { size: A4 portrait; margin: 0; }
-          *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-          body * { visibility: hidden !important; }
-          .cl-doc, .cl-doc * { visibility: visible !important; }
-          .cl-ctrl { display: none !important; visibility: hidden !important; }
-
-          .cl-doc {
-            position: absolute !important;
-            top: 0 !important; left: 0 !important;
-            width: 850px !important; max-width: 850px !important;
-            min-height: 1202px !important;
-            overflow: hidden !important;
-            box-shadow: none !important; margin: 0 !important;
-            zoom: 0.935 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          .cl-zoom-wrapper { zoom: 1 !important; width: 100% !important; height: 100% !important; min-height: unset !important; }
-          .cl-header {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          .cl-left {
-            padding: 20px 32px !important;
-          }
-          .cl-para * {
-            font-size: 11px !important;
-            line-height: 1.42 !important;
-          }
-          .cl-paras { gap: 7px !important; }
-          .cl-date  { margin-bottom: 12px !important; }
-          .cl-sig   { margin-top: 16px !important; }
-        }
       `}</style>
 
       {/* Controls */}
@@ -217,7 +185,7 @@ export default function CoverLetterNovoresume({
           {editing ? <CheckIcon style={{ width: 16, height: 16 }} /> : <PencilSquareIcon style={{ width: 16, height: 16 }} />}
           {editing ? "Fertig bearbeiten" : "Bearbeiten"}
         </button>
-        <button onClick={() => window.print()} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none", backgroundColor: "#374151", color: "white", fontFamily: FNT }}>
+        <button onClick={() => requestDocumentPrint(docRef.current)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none", backgroundColor: "#374151", color: "white", fontFamily: FNT }}>
           <PrinterIcon style={{ width: 16, height: 16 }} />Drucken / PDF
         </button>
         <button onClick={() => setShowDesign(v => !v)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", border: `1px solid ${showDesign ? "#4f46e5" : "#e5e7eb"}`, backgroundColor: showDesign ? "#eef2ff" : "white", color: showDesign ? "#4f46e5" : CB, fontFamily: FNT }}>
@@ -266,7 +234,7 @@ export default function CoverLetterNovoresume({
       </div>
 
       {/* ── Document ────────────────────────────────────────────────────────── */}
-      <div className="cl-doc" style={{ width: 850, margin: "0 auto", fontFamily: fnt, backgroundColor: DBG, boxShadow: "0 4px 32px rgba(0,0,0,0.14)", overflow: "hidden" }}>
+      <div ref={docRef} data-print-document data-print-title="Anschreiben" className="cl-doc" style={{ width: 850, margin: "0 auto", fontFamily: fnt, backgroundColor: DBG, boxShadow: "0 4px 32px rgba(0,0,0,0.14)", overflow: "hidden" }}>
         <div className="cl-zoom-wrapper" style={{ width: Math.round(850/scale), zoom: scale, display: "flex", flexDirection: "column", minHeight: Math.round(1056/scale) }}>
 
         {/* ── DUNKLER HEADER (volle Breite) ─────────────────────────────────── */}

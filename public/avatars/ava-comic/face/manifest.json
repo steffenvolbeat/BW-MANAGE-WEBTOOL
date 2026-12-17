@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "ready": true,
+  "width": 1254,
+  "height": 1254,
+  "sourceSha256": "14d153a4ff292606f03db328400c97612fc2316cd7873cb1c9aa249aa5aaa6f5",
+  "sourceImage": "public/avatars/ava-comic/head-source.png",
+  "generator": "local-liveportrait-comic-posepack",
+  "alpha": "source-preserved",
+  "calibration": [
+    [
+      210,
+      160,
+      1090,
+      1040
+    ],
+    [
+      0.34,
+      0.53,
+      0.36,
+      0.2
+    ],
+    [
+      0.32,
+      0.365,
+      0.39,
+      0.115
+    ]
+  ],
+  "poses": {
+    "sil": "sil.webp",
+    "aa": "aa.webp",
+    "O": "O.webp",
+    "PP": "PP.webp",
+    "FF": "FF.webp",
+    "TH": "TH.webp",
+    "DD": "DD.webp",
+    "kk": "kk.webp",
+    "CH": "CH.webp",
+    "SS": "SS.webp",
+    "nn": "nn.webp",
+    "RR": "RR.webp",
+    "E": "E.webp",
+    "I": "I.webp",
+    "U": "U.webp"
+  },
+  "assets": {
+    "sil": {
+      "file": "sil.webp",
+      "sha256": "fab1968ea4304a901dbbb34a572fe1526f6a4439929145dfe5fd29dc2063e1cd",
+      "bytes": 427882,
+      "controls": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "aa": {
+      "file": "aa.webp",
+      "sha256": "fb2c67b24a827c61ea9eff20aca0df4051a46012b71ec3a836e3ffcea6897a42",
+      "bytes": 428090,
+      "controls": [
+        42,
+        0,
+        -1,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "O": {
+      "file": "O.webp",
+      "sha256": "9578a797ad58172a57e1d1f994dfee3b03748ef0a647186e16cd56e03c8c7792",
+      "bytes": 427744,
+      "cpuSeconds": 8.54,
+      "controls": [
+        26,
+        -2,
+        14,
+        0
+      ]
+    },
+    "blink": {
+      "file": "blink.webp",
+      "sha256": "4ff38687a45d59808af580e2fcfff56c63835771266bb00bc950315703f8bb9c",
+      "bytes": 426666,
+      "cpuSeconds": 8.567,
+      "controls": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "PP": {
+      "file": "PP.webp",
+      "sha256": "9d9e71f52443d886ec7589cc2e52559dec7a440a35dfd02a1f3dbaeb7af7d3fd",
+      "bytes": 427690,
+      "controls": [
+        -3,
+        0,
+        0,
+        1.0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "FF": {
+      "file": "FF.webp",
+      "sha256": "26af4c1d963579a5be95a25b7dde146ad25cfd912427c70e75bed05ef30d3167",
+      "bytes": 427968,
+      "controls": [
+        7,
+        4,
+        -2,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "TH": {
+      "file": "TH.webp",
+      "sha256": "5a1db9bd7ecd3d88537ae373502f80b499f74cf854b59b7a1e57439511bbc0a4",
+      "bytes": 427926,
+      "controls": [
+        12,
+        3,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "DD": {
+      "file": "DD.webp",
+      "sha256": "02b0bacc5aff1dbe80127c0b3d56405ce5cddc3ba9ff830a31bcc66085fe9d9f",
+      "bytes": 428056,
+      "controls": [
+        7,
+        5,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "kk": {
+      "file": "kk.webp",
+      "sha256": "11fa218649b000dbe9fb6aebc5a6c5e8aa4b2bcf70a936a1d94796724c0cd6b7",
+      "bytes": 428048,
+      "controls": [
+        17,
+        1,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "CH": {
+      "file": "CH.webp",
+      "sha256": "d019cd7feca09dd1c85eda0797c824f613f53093e2c816b383c6c49b01b00f63",
+      "bytes": 427678,
+      "controls": [
+        7,
+        -2,
+        9,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "SS": {
+      "file": "SS.webp",
+      "sha256": "c31e6b62bcedb251eef96affc791956c8129acad482c93e78c9aa79655dff9b0",
+      "bytes": 428252,
+      "controls": [
+        3,
+        8,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "nn": {
+      "file": "nn.webp",
+      "sha256": "5c91a4cf7d12a9ddbfb60949b9c8d3d75570f7dbabd972de791edfef40621020",
+      "bytes": 427856,
+      "controls": [
+        4,
+        3,
+        0,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "RR": {
+      "file": "RR.webp",
+      "sha256": "23afd3ba91673980da41adf6f44dd22d887768e7812d94bc9cbbc8fee3c2c1fc",
+      "bytes": 427784,
+      "controls": [
+        10,
+        0,
+        8,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "E": {
+      "file": "E.webp",
+      "sha256": "b9b518551c7541dfc547122232113f3fff1834314dcf7dbc9f59b5fc271265d5",
+      "bytes": 428484,
+      "controls": [
+        18,
+        10,
+        -2,
+        0
+      ],
+      "registeredFromCompletedWrite": true
+    },
+    "I": {
+      "file": "I.webp",
+      "sha256": "a08795de4031de9f2361586fb6c8923ea9e9e16db532370dbde0ec4923799134",
+      "bytes": 428482,
+      "cpuSeconds": 4.438,
+      "controls": [
+        9,
+        10,
+        0,
+        0
+      ]
+    },
+    "U": {
+      "file": "U.webp",
+      "sha256": "2adc15d328463c9adfe9845907362cd8746286b39e4227100d0632f9e56ed6ef",
+      "bytes": 427432,
+      "cpuSeconds": 8.246,
+      "controls": [
+        8,
+        -2,
+        18,
+        0
+      ]
+    }
+  },
+  "eyesRegion": {
+    "x": 0.32,
+    "y": 0.365,
+    "width": 0.39,
+    "height": 0.115
+  },
+  "limitations": [
+    "Precomputed illustrated targets; facial appearance follows a finite pose library.",
+    "Tongue-specific articulation is approximated."
+  ],
+  "models": [
+    {
+      "file": "appearance_feature_extractor.onnx",
+      "sha256": "d070afccca7f528ffb0ef5052b21588b42225a996661833f7bdede562d1ab921",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/appearance_feature_extractor.onnx",
+      "license": "MIT"
+    },
+    {
+      "file": "motion_extractor.onnx",
+      "sha256": "219a46174297b2b411bb3c5dce48d3a8c8e07a9d82120a0da21f49f58b67fca6",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/motion_extractor.onnx",
+      "license": "MIT"
+    },
+    {
+      "file": "warping_spade-fix.onnx",
+      "sha256": "1bae996fef2fe742d87f10b88c1b9c8fb601fd283ab004e3efa49def9fe58c2d",
+      "source": "https://huggingface.co/warmshao/FasterLivePortrait/resolve/eb937f4/liveportrait_onnx/warping_spade-fix.onnx",
+      "license": "MIT"
+    }
+  ],
+  "blink": "blink.webp",
+  "mouthRegion": {
+    "x": 0.34,
+    "y": 0.53,
+    "width": 0.36,
+    "height": 0.2
+  }
+}

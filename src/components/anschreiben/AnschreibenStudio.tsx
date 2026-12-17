@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 import {
   DocumentTextIcon,
   SparklesIcon,
@@ -731,6 +732,17 @@ export default function AnschreibenStudio() {
   const [importPreview, setImportPreview] = useState<Partial<LetterData> | null>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
   const printRef = useRef<HTMLDivElement>(null);
+  const pendingPrintRef = useRef(false);
+
+  useEffect(() => {
+    if (mode !== "preview" || !pendingPrintRef.current) return;
+    const frame = requestAnimationFrame(() => {
+      if (!printRef.current) return;
+      pendingPrintRef.current = false;
+      requestDocumentPrint(printRef.current);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
 
   useEffect(() => {
     setLetter((prev) => ({
@@ -926,7 +938,12 @@ export default function AnschreibenStudio() {
   // ── Print / Export ─────────────────────────────────────────────────────────
 
   const handlePrint = () => {
-    window.print();
+    if (printRef.current) {
+      requestDocumentPrint(printRef.current);
+      return;
+    }
+    pendingPrintRef.current = true;
+    setMode("preview");
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -956,10 +973,10 @@ export default function AnschreibenStudio() {
             <DocumentTextIcon className="h-7 w-7 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-foreground">
               Anschreiben-Studio
             </h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+            <p className="text-sm text-(--muted)">
               DIN 5008 konform · KI-unterstützt · PDF-Export
             </p>
           </div>
@@ -986,13 +1003,13 @@ export default function AnschreibenStudio() {
           </button>
 
           {/* Mode toggle */}
-          <div className="flex border border-gray-300 dark:border-slate-600 rounded-lg overflow-hidden">
+          <div className="flex border border-(--border) rounded-lg overflow-hidden">
             <button
               onClick={() => setMode("edit")}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition ${
                 mode === "edit"
                   ? "bg-blue-600 text-white"
-                  : "bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700"
+                  : "bg-(--card) text-(--muted) hover:bg-(--surface)"
               }`}
             >
               <PencilIcon className="h-4 w-4" /> Bearbeiten
@@ -1002,7 +1019,7 @@ export default function AnschreibenStudio() {
               className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition ${
                 mode === "preview"
                   ? "bg-blue-600 text-white"
-                  : "bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700"
+                  : "bg-(--card) text-(--muted) hover:bg-(--surface)"
               }`}
             >
               <EyeIcon className="h-4 w-4" /> Vorschau
@@ -1012,7 +1029,7 @@ export default function AnschreibenStudio() {
           {/* Templates */}
           <button
             onClick={() => setShowTemplates(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-(--border) bg-(--card) text-(--muted) text-sm font-medium hover:bg-(--surface) transition"
           >
             <ClipboardDocumentListIcon className="h-4 w-4" />
             Vorlagen
@@ -1031,7 +1048,7 @@ export default function AnschreibenStudio() {
           {/* Save template */}
           <button
             onClick={saveTemplate}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-(--border) bg-(--card) text-(--muted) text-sm font-medium hover:bg-(--surface) transition"
           >
             <BookmarkIcon className="h-4 w-4" />
             Speichern
@@ -1050,8 +1067,8 @@ export default function AnschreibenStudio() {
 
       {/* DIN Compliance Panel */}
       {showCompliance && compliance.length > 0 && (
-        <div className="mb-6 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+        <div className="mb-6 bg-(--card) rounded-xl border border-(--border) p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-3">
             DIN-5008-Prüfbericht
           </h3>
           <ul className="space-y-2">
@@ -1074,18 +1091,18 @@ export default function AnschreibenStudio() {
       {/* ── Import Modal ────────────────────────────────────────────────────── */}
       {showImport && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl border border-gray-200 dark:border-slate-700 flex flex-col max-h-[90vh]">
+          <div className="bg-(--card) rounded-2xl shadow-2xl w-full max-w-3xl border border-(--border) flex flex-col max-h-[90vh]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-slate-700 shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-(--border) shrink-0">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-emerald-100 dark:bg-emerald-900/40 rounded-xl">
                   <DocumentArrowUpIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h2 className="text-base font-bold text-foreground">
                     Eigenes Anschreiben importieren
                   </h2>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">
+                  <p className="text-xs text-(--muted)">
                     Text einfügen oder .txt-Datei laden – wird automatisch analysiert
                   </p>
                 </div>
@@ -1103,7 +1120,7 @@ export default function AnschreibenStudio() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => importFileRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-(--border) bg-(--card) text-(--muted) text-sm font-medium hover:bg-(--surface) transition"
                 >
                   <FolderOpenIcon className="h-4 w-4" />
                   .txt-Datei laden
@@ -1115,14 +1132,14 @@ export default function AnschreibenStudio() {
                   className="hidden"
                   onChange={handleImportFile}
                 />
-                <span className="text-xs text-gray-400 dark:text-slate-500">
+                <span className="text-xs text-(--muted)">
                   oder unten einfügeneren (Strg+V)
                 </span>
               </div>
 
               {/* Textarea */}
               <div>
-                <label className="block text-xs font-semibold text-gray-600 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-semibold text-(--muted) mb-1.5">
                   Anschreiben-Text einfügen
                 </label>
                 <textarea
@@ -1130,13 +1147,13 @@ export default function AnschreibenStudio() {
                   value={importText}
                   onChange={e => handleImportTextChange(e.target.value)}
                   placeholder="Hier deinen Anschreiben-Text einfügen…&#10;&#10;Beispiel:&#10;Bewerbung als Senior Developer – Ref. XYZ&#10;&#10;Sehr geehrte Damen und Herren,&#10;&#10;mit großem Interesse habe ich Ihre Stelle gesehen…&#10;&#10;Mit freundlichen Grüßen&#10;Max Mustermann"
-                  className="w-full border border-gray-300 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono resize-none"
+                  className="w-full border border-(--border) rounded-xl px-4 py-3 text-sm text-foreground bg-(--surface) focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono resize-none"
                 />
               </div>
 
               {/* Importbereich-Wahl */}
               <div>
-                <p className="text-xs font-semibold text-gray-600 dark:text-slate-400 mb-2">Was soll übernommen werden?</p>
+                <p className="text-xs font-semibold text-(--muted) mb-2">Was soll übernommen werden?</p>
                 <div className="flex gap-3">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -1147,7 +1164,7 @@ export default function AnschreibenStudio() {
                       onChange={() => setImportScope("body")}
                       className="accent-emerald-600"
                     />
-                    <span className="text-sm text-gray-700 dark:text-slate-300">
+                    <span className="text-sm text-(--muted)">
                       Nur Brieftext, Betreff, Anrede & Grußformel
                       <span className="block text-xs text-gray-400">(Absender & Empfänger bleiben erhalten)</span>
                     </span>
@@ -1161,7 +1178,7 @@ export default function AnschreibenStudio() {
                       onChange={() => setImportScope("full")}
                       className="accent-emerald-600"
                     />
-                    <span className="text-sm text-gray-700 dark:text-slate-300">
+                    <span className="text-sm text-(--muted)">
                       Alles übernehmen
                       <span className="block text-xs text-gray-400">(Absender/Empfänger manuell ergänzen)</span>
                     </span>
@@ -1175,30 +1192,30 @@ export default function AnschreibenStudio() {
                   <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide">Erkannte Felder (Vorschau)</p>
                   {importPreview.subject && (
                     <div>
-                      <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Betreff: </span>
-                      <span className="text-sm text-gray-900 dark:text-white">{importPreview.subject}</span>
+                      <span className="text-xs font-medium text-(--muted)">Betreff: </span>
+                      <span className="text-sm text-foreground">{importPreview.subject}</span>
                     </div>
                   )}
                   {importPreview.salutation && (
                     <div>
-                      <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Anrede: </span>
-                      <span className="text-sm text-gray-900 dark:text-white">{importPreview.salutation}</span>
+                      <span className="text-xs font-medium text-(--muted)">Anrede: </span>
+                      <span className="text-sm text-foreground">{importPreview.salutation}</span>
                     </div>
                   )}
                   {importPreview.bodyParagraphs && importPreview.bodyParagraphs.length > 0 && (
                     <div>
-                      <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-(--muted)">
                         Absatz {importPreview.bodyParagraphs.length > 1 ? `(${importPreview.bodyParagraphs.length} Absätze)` : ""}:{" "}
                       </span>
-                      <span className="text-sm text-gray-700 dark:text-slate-300 line-clamp-2">
+                      <span className="text-sm text-(--muted) line-clamp-2">
                         {importPreview.bodyParagraphs[0]?.slice(0, 120)}{importPreview.bodyParagraphs[0]?.length > 120 ? "…" : ""}
                       </span>
                     </div>
                   )}
                   {importPreview.closing && (
                     <div>
-                      <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Grußformel: </span>
-                      <span className="text-sm text-gray-900 dark:text-white">{importPreview.closing}</span>
+                      <span className="text-xs font-medium text-(--muted)">Grußformel: </span>
+                      <span className="text-sm text-foreground">{importPreview.closing}</span>
                     </div>
                   )}
                   {!importPreview.subject && !importPreview.salutation && (
@@ -1210,17 +1227,17 @@ export default function AnschreibenStudio() {
               )}
 
               {!importText.trim() && (
-                <div className="text-center py-6 text-gray-400 dark:text-slate-500 text-sm">
+                <div className="text-center py-6 text-(--muted) text-sm">
                   Füge deinen Anschreiben-Text ein oder lade eine .txt-Datei –<br />die KI-Felder werden automatisch erkannt.
                 </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-200 dark:border-slate-700 shrink-0">
+            <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-(--border) shrink-0">
               <button
                 onClick={() => { setShowImport(false); setImportText(""); setImportPreview(null); }}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition"
+                className="px-4 py-2 rounded-lg text-sm font-medium text-(--muted) hover:bg-(--surface) transition"
               >
                 Abbrechen
               </button>
@@ -1240,9 +1257,9 @@ export default function AnschreibenStudio() {
       {/* Template Modal */}
       {showTemplates && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl p-6 border border-gray-200 dark:border-slate-700 max-h-[80vh] overflow-y-auto">
+          <div className="bg-(--card) rounded-2xl shadow-2xl w-full max-w-2xl p-6 border border-(--border) max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              <h2 className="text-lg font-bold text-foreground">
                 IT-Muster-Vorlagen (DIN 5008)
               </h2>
               <button
@@ -1255,7 +1272,7 @@ export default function AnschreibenStudio() {
 
             {/* IT Templates */}
             <div className="mb-6">
-              <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+              <p className="text-xs font-semibold text-(--muted) uppercase tracking-wide mb-3">
                 IT-Branche Mustervorlagen
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1263,12 +1280,12 @@ export default function AnschreibenStudio() {
                   <button
                     key={t.name}
                     onClick={() => applyITTemplate(t)}
-                    className="text-left p-4 bg-gray-50 dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
+                    className="text-left p-4 bg-(--surface) rounded-xl border border-(--border) hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
                   >
-                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">
+                    <span className="block text-sm font-semibold text-foreground">
                       {t.name}
                     </span>
-                    <span className="block text-xs text-gray-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <span className="block text-xs text-(--muted) mt-1 line-clamp-2">
                       {t.paragraphs[0].slice(0, 80)}…
                     </span>
                   </button>
@@ -1279,16 +1296,16 @@ export default function AnschreibenStudio() {
             {/* Saved templates */}
             {savedTemplates.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+                <p className="text-xs font-semibold text-(--muted) uppercase tracking-wide mb-3">
                   Eigene gespeicherte Vorlagen
                 </p>
                 <div className="space-y-2">
                   {savedTemplates.map((t, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700"
+                      className="flex items-center justify-between p-3 bg-(--surface) rounded-lg border border-(--border)"
                     >
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                      <span className="text-sm font-medium text-foreground">
                         {t.name}
                       </span>
                       <div className="flex gap-2">
@@ -1478,7 +1495,7 @@ export default function AnschreibenStudio() {
                 {letter.bodyParagraphs.map((para, idx) => (
                   <div key={idx} className="relative">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-(--muted)">
                         Absatz {idx + 1}
                       </span>
                       <button
@@ -1576,10 +1593,10 @@ export default function AnschreibenStudio() {
           <div className="xl:col-span-1">
             <div className="sticky top-20 space-y-4">
               {/* AI Panel */}
-              <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
+              <div className="bg-(--card) rounded-xl border border-(--border) p-5">
                 <div className="flex items-center gap-2 mb-4">
                   <SparklesIcon className="h-5 w-5 text-purple-500" />
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-foreground">
                     KI-Copilot
                   </h3>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
@@ -1589,7 +1606,7 @@ export default function AnschreibenStudio() {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-(--muted) mb-1">
                       KI soll…
                     </label>
                     <select
@@ -1605,7 +1622,7 @@ export default function AnschreibenStudio() {
 
                   {aiTarget === "paragraph" && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+                      <label className="block text-xs font-medium text-(--muted) mb-1">
                         Welcher Absatz?
                       </label>
                       <select
@@ -1621,7 +1638,7 @@ export default function AnschreibenStudio() {
                   )}
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-(--muted) mb-1">
                       Ihre Anweisung / Kontext
                     </label>
                     <textarea
@@ -1652,14 +1669,14 @@ export default function AnschreibenStudio() {
                   </button>
                 </div>
 
-                <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">
+                <p className="mt-3 text-xs text-(--muted)">
                   💡 Tipp: Kein persönliches Datum wird an externe KI gesendet. Alle Anfragen werden server-seitig pseudonymisiert.
                 </p>
               </div>
 
               {/* DIN Checklist */}
-              <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3">
+              <div className="bg-(--card) rounded-xl border border-(--border) p-5">
+                <h3 className="text-sm font-bold text-foreground mb-3">
                   DIN-5008-Checkliste
                 </h3>
                 <ul className="space-y-1.5">
@@ -1673,10 +1690,10 @@ export default function AnschreibenStudio() {
                     ["Grußformel vorhanden", !!letter.closing],
                   ].map(([label, ok]) => (
                     <li key={String(label)} className="flex items-center gap-2 text-xs">
-                      <span className={ok ? "text-green-500" : "text-gray-300 dark:text-slate-600"}>
+                      <span className={ok ? "text-green-500" : "text-(--border)"}>
                         {ok ? "✓" : "○"}
                       </span>
-                      <span className={ok ? "text-gray-700 dark:text-slate-300" : "text-gray-400 dark:text-slate-500"}>
+                      <span className={ok ? "text-(--muted)" : "text-(--muted)"}>
                         {String(label)}
                       </span>
                     </li>
@@ -1693,6 +1710,8 @@ export default function AnschreibenStudio() {
         <div className="flex flex-col items-center">
           <div
             ref={printRef}
+            data-print-document
+            data-print-title="Anschreiben"
             id="din-letter-preview"
             className="bg-white text-black shadow-xl rounded-md"
             style={{
@@ -1782,7 +1801,7 @@ export default function AnschreibenStudio() {
             className="mt-8 no-print flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-lg transition"
           >
             <ArrowDownTrayIcon className="h-5 w-5" />
-            Als PDF speichern / Drucken (Strg+P)
+            Als PDF speichern / Drucken
           </button>
         </div>
       )}
@@ -1793,12 +1812,12 @@ export default function AnschreibenStudio() {
 // ─── Helper UI Components ─────────────────────────────────────────────────────
 
 const inputCls =
-  "w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition";
+  "w-full border border-(--border) rounded-lg px-3 py-2 text-sm text-foreground bg-(--card) focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
-      <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+    <div className="bg-(--card) rounded-xl border border-(--border) p-5">
+      <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
         <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
         {title}
       </h3>
@@ -1810,7 +1829,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+      <label className="block text-xs font-medium text-(--muted) mb-1">
         {label}
       </label>
       {children}

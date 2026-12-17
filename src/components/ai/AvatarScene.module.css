@@ -1,0 +1,37 @@
+.placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 260px;
+  padding: 32px 28px 140px;
+  color: #d8e0ef;
+  text-align: center;
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  border: 1px solid #9bdcd633;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9bdcd630, #a095e815 60%, transparent);
+  font-size: 27px;
+  font-weight: 300;
+  letter-spacing: .15em;
+}
+
+.title { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.description { max-width: 260px; margin: 0 auto; color: #98a8c3; font-size: 12px; line-height: 1.6; }
+.retry { margin-top: 12px; padding: 10px 16px; border: 1px solid #8fcfc950; border-radius: 12px; background: #8fcfc916; color: #d8f8f3; font-size: 12px; cursor: pointer; }
+.retry:focus-visible { outline: 2px solid #b4acf4; outline-offset: 3px; }
+
+/* The compact portrait reserves its lower part for the studio caption and controls. */
+@container (max-height: 540px) {
+  .placeholder { align-items: start; min-height: 0; padding: 67px 22px 140px; }
+  .monogram { display: none; }
+  .title { font-size: 12px; }
+  .description { font-size: 11px; line-height: 1.5; }
+  .retry { margin-top: 10px; padding: 8px 12px; }
+}

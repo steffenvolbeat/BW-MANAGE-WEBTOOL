@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Prism (Holografisch/Regenbogen Stil) ──────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -49,16 +50,6 @@ export default function CL_Prism() {
           background-clip: text;
           background-size: 200% auto;
         }
-        @media print {
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clpr-doc,.clpr-doc *{visibility:visible!important;}
-          .clpr-doc{position:absolute!important;top:0!important;left:0!important;width:210mm!important;box-shadow:none!important;margin:0!important;}
-          .clpr-zoom{zoom:1!important;width:100%!important;}
-          .clpr-ctrl{display:none!important;}
-          .prism-name-text{-webkit-text-fill-color:${CT}!important;background:none!important;}
-        }
       `}</style>
 
       {/* Controls */}
@@ -66,7 +57,7 @@ export default function CL_Prism() {
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:editing?"#16a34a":A,color:editing?"white":"#0f0f1a",display:"flex",alignItems:"center",gap:6}}>
           {editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}
         </button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",display:"flex",alignItems:"center",gap:6}}>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",borderRadius:6,fontSize:13,fontWeight:600,cursor:"pointer",border:"none",backgroundColor:"#374151",color:"white",display:"flex",alignItems:"center",gap:6}}>
           <PrinterIcon style={{width:16,height:16}}/>Drucken
         </button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",borderRadius:6,fontSize:13,cursor:"pointer",border:`1px solid ${showDesign?A:"#555"}`,backgroundColor:"transparent",color:showDesign?A:"#aaa"}}>🎨 Design</button>
@@ -97,7 +88,7 @@ export default function CL_Prism() {
       </div>
 
       {/* Document */}
-      <div className="clpr-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 8px 60px ${hex2rgba(A,0.25)}`,overflow:"hidden",position:"relative"}}>
+      <div data-print-document data-print-title="Anschreiben" className="clpr-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:`0 8px 60px ${hex2rgba(A,0.25)}`,overflow:"hidden",position:"relative"}}>
         <div className="clpr-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Rainbow band — top */}
           <div style={{height:6,background:RAINBOW,backgroundSize:"200% auto"}}/>

@@ -1,4 +1,5 @@
 "use client";
+import { requestDocumentPrint } from "@/components/print/documentPrint";
 // ─── Anschreiben Template: Bauhaus (Geometrisch, Tricolor) ───────────────────
 import { useState, useContext, createContext } from "react";
 import { PrinterIcon, PencilSquareIcon, CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -37,19 +38,10 @@ export default function CL_Bauhaus() {
       <style>{`
         ${curFont.gf?`@import url('https://fonts.googleapis.com/css2?family=${curFont.gf}&display=swap')`:""}
         .clbhs-doc,.clbhs-doc *{font-family:${fnt}!important;}
-        @media print{
-          @page{size:A4 portrait;margin:0;}
-          *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
-          body *{visibility:hidden!important;}
-          .clbhs-doc,.clbhs-doc *{visibility:visible!important;}
-          .clbhs-doc{position:absolute!important;top:0!important;left:0!important;width:850px!important;min-height:1202px!important;overflow:visible!important;zoom:0.934!important;box-shadow:none!important;margin:0!important;}
-          .clbhs-zoom{zoom:1!important;width:100%!important;}
-          .clbhs-ctrl{display:none!important;}
-        }
       `}</style>
       <div className="clbhs-ctrl" style={{maxWidth:850,margin:"0 auto 16px",display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={()=>setEditing(e=>!e)} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:"none",borderRadius:0,backgroundColor:editing?"#16a34a":A,color:"white",display:"flex",alignItems:"center",gap:6}}>{editing?<CheckIcon style={{width:16,height:16}}/>:<PencilSquareIcon style={{width:16,height:16}}/>}{editing?"Fertig":"Bearbeiten"}</button>
-        <button onClick={()=>window.print()} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:"none",borderRadius:0,backgroundColor:HD,color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
+        <button onClick={()=>requestDocumentPrint()} style={{padding:"7px 16px",fontSize:13,fontWeight:600,cursor:"pointer",border:"none",borderRadius:0,backgroundColor:HD,color:CT,display:"flex",alignItems:"center",gap:6}}><PrinterIcon style={{width:16,height:16}}/>Drucken</button>
         <button onClick={()=>setShowDesign(v=>!v)} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:`2px solid ${showDesign?A:"#ccc"}`,borderRadius:0,backgroundColor:"transparent",color:showDesign?A:"#555"}}>🎨 Design</button>
         <button onClick={doReset} style={{padding:"7px 16px",fontSize:13,cursor:"pointer",border:"2px solid #ccc",borderRadius:0,backgroundColor:"transparent",color:"#555",display:"flex",alignItems:"center",gap:6}}><XMarkIcon style={{width:16,height:16}}/>Reset</button>
         {showDesign&&(<div style={{width:"100%",background:"white",border:"2px solid #ddd",borderRadius:0,padding:"14px 18px",display:"flex",gap:24,flexWrap:"wrap"}}>
@@ -58,7 +50,7 @@ export default function CL_Bauhaus() {
           <div><div style={{fontSize:10,fontWeight:700,color:"#aaa",marginBottom:7,textTransform:"uppercase",letterSpacing:"0.1em"}}>Farben</div><div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>{([{k:"A" as const,l:"Rot"},{k:"BG" as const,l:"BG"},{k:"HD" as const,l:"Header"},{k:"S2" as const,l:"Panel"},{k:"CT" as const,l:"HText"},{k:"CB" as const,l:"Text"},{k:"CM" as const,l:"Meta"}]).map(({k,l})=>(<label key={k} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,cursor:"pointer"}}><input type="color" value={clrs[k]} onChange={e=>setClrs(c=>({...c,[k]:e.target.value}))} style={{width:32,height:32,padding:2,border:"2px solid #ddd",cursor:"pointer",background:"none"}}/><span style={{fontSize:9,color:"#bbb"}}>{l}</span></label>))}<button onClick={()=>setClrs(DEFAULT_COLORS)} style={{padding:"4px 10px",fontSize:11,border:"2px solid #ddd",background:"transparent",color:"#aaa",cursor:"pointer",alignSelf:"center"}}>↺</button></div></div>
         </div>)}
       </div>
-      <div className="clbhs-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",fontFamily:fnt,overflow:"hidden"}}>
+      <div data-print-document data-print-title="Anschreiben" className="clbhs-doc" style={{width:850,margin:"0 auto",backgroundColor:BG,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",fontFamily:fnt,overflow:"hidden"}}>
         <div className="clbhs-zoom" style={{width:Math.round(850/scale),zoom:scale}}>
           {/* Tricolor top bar */}
           <div style={{display:"flex",height:8}}><div style={{flex:1,backgroundColor:A}}/><div style={{flex:1,backgroundColor:HD}}/><div style={{flex:1,backgroundColor:"#f5c518"}}/></div>
